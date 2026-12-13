@@ -1,0 +1,47 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
+import sample from "./demo-sample.json";
+import type { Job, JobStatus } from "./types";
+
+type StoredJob = Omit<Job, "id" | "status">;
+
+/** Where the worker's local snapshot lives (git-ignored). Falls back to a small fictional sample. */
+function snapshotPath(): string {
+  return process.env.DEMO_DATA_FILE || path.join(/*turbopackIgnore: true*/ process.cwd(), "..", "..", "data", "jobs.snapshot.json");
+}
+
+let cache: { mtime: number; jobs: Job[] } | null = null;
+
+function toId(job: StoredJob): string {
+  return createHash("sha1").update(`${job.source}:${job.source_id}`).digest("hex").slice(0, 16);
+}
+
+export function demoJobs(): Job[] {
+  const file = snapshotPath();
+  if (existsSync(/*turbopackIgnore: true*/ file)) {
+    const mtime = statSync(/*turbopackIgnore: true*/ file).mtimeMs;
+    if (!cache || cache.mtime !== mtime) {
+      const rows = JSON.parse(readFileSync(/*turbopackIgnore: true*/ file, "utf8")) as StoredJob[];
+      cache = { mtime, jobs: rows.map((row) => ({ ...row, id: toId(row) })) };
+    }
+    return cache.jobs;
+  }
+  // The fictional sample stores ages instead of dates so it always looks current.
+  const now = Date.now();
+  return (sample as (Omit<StoredJob, "posted_at"> & { posted_hours_ago: number })[]).map(({ posted_hours_ago, ...row }) => {
+    const job = { ...row, posted_at: new Date(now - posted_hours_ago * 3_600_000).toISOString() } as StoredJob;
+    return { ...job, id: toId(job) };
+  });
+}
+
+export function usingSnapshot(): boolean {
+  return existsSync(/*turbopackIgnore: true*/ snapshotPath());
+}
+
+// Saved / hidden state in demo mode lives in memory for the life of the dev server.
+const globalForDemo = globalThis as unknown as { __jobpilotStatus?: Map<string, JobStatus> };
+export const demoStatus: Map<string, JobStatus> = (globalForDemo.__jobpilotStatus ??= new Map());

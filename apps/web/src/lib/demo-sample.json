@@ -1,0 +1,174 @@
+[
+ {
+  "source": "sample",
+  "source_id": "1",
+  "title": "Junior Frontend Developer",
+  "company": "Sample Studio (fictional)",
+  "company_logo": null,
+  "url": "https://example.com/jobs/1",
+  "apply_url": null,
+  "location_text": "Anywhere",
+  "eligibility": "worldwide",
+  "fields": [
+   "frontend"
+  ],
+  "skills": [
+   "React",
+   "TypeScript",
+   "Tailwind",
+   "Git"
+  ],
+  "seniority": "junior",
+  "employment_type": "Full Time",
+  "salary_min": 30000,
+  "salary_max": 45000,
+  "salary_currency": "USD",
+  "salary_period": "annual",
+  "description": "This is a fictional sample job shown in demo mode. Run the worker to load real jobs.\n\nWhat you will do\n\u2022 Build features with the team\n\u2022 Review pull requests\n\nRequirements\n\u2022 React and TypeScript\n\u2022 Tailwind CSS",
+  "expires_at": null,
+  "posted_hours_ago": 3
+ },
+ {
+  "source": "sample",
+  "source_id": "2",
+  "title": "AI Engineer, RAG Systems",
+  "company": "Example Labs (fictional)",
+  "company_logo": null,
+  "url": "https://example.com/jobs/2",
+  "apply_url": null,
+  "location_text": "Pakistan, India, Bangladesh",
+  "eligibility": "pakistan",
+  "fields": [
+   "ai_ml"
+  ],
+  "skills": [
+   "Python",
+   "LLMs",
+   "FastAPI",
+   "Docker"
+  ],
+  "seniority": "entry",
+  "employment_type": "Full Time",
+  "salary_min": null,
+  "salary_max": null,
+  "salary_currency": null,
+  "salary_period": null,
+  "description": "This is a fictional sample job shown in demo mode. Run the worker to load real jobs.\n\nWhat you will do\n\u2022 Build features with the team\n\u2022 Review pull requests\n\nRequirements\n\u2022 Python and LLM APIs\n\u2022 Vector databases",
+  "expires_at": null,
+  "posted_hours_ago": 20
+ },
+ {
+  "source": "sample",
+  "source_id": "3",
+  "title": "Full Stack Engineer (Next.js)",
+  "company": "Demo Corp (fictional)",
+  "company_logo": null,
+  "url": "https://example.com/jobs/3",
+  "apply_url": null,
+  "location_text": "APAC",
+  "eligibility": "asia",
+  "fields": [
+   "fullstack"
+  ],
+  "skills": [
+   "Next.js",
+   "Node.js",
+   "SQL",
+   "AWS"
+  ],
+  "seniority": "mid",
+  "employment_type": "Full Time",
+  "salary_min": null,
+  "salary_max": null,
+  "salary_currency": null,
+  "salary_period": null,
+  "description": "This is a fictional sample job shown in demo mode. Run the worker to load real jobs.\n\nWhat you will do\n\u2022 Build features with the team\n\u2022 Review pull requests\n\nRequirements\n\u2022 Next.js, Node.js and PostgreSQL",
+  "expires_at": null,
+  "posted_hours_ago": 50
+ },
+ {
+  "source": "sample",
+  "source_id": "4",
+  "title": "QA Automation Engineer",
+  "company": "Placeholder Inc (fictional)",
+  "company_logo": null,
+  "url": "https://example.com/jobs/4",
+  "apply_url": null,
+  "location_text": "EMEA",
+  "eligibility": "maybe",
+  "fields": [
+   "qa"
+  ],
+  "skills": [
+   "Selenium/Cypress",
+   "JavaScript",
+   "CI/CD"
+  ],
+  "seniority": "unspecified",
+  "employment_type": "Full Time",
+  "salary_min": null,
+  "salary_max": null,
+  "salary_currency": null,
+  "salary_period": null,
+  "description": "This is a fictional sample job shown in demo mode. Run the worker to load real jobs.\n\nWhat you will do\n\u2022 Build features with the team\n\u2022 Review pull requests\n\nRequirements\n\u2022 Cypress or Playwright",
+  "expires_at": null,
+  "posted_hours_ago": 90
+ },
+ {
+  "source": "sample",
+  "source_id": "5",
+  "title": "React Native Developer",
+  "company": "Mock Mobile (fictional)",
+  "company_logo": null,
+  "url": "https://example.com/jobs/5",
+  "apply_url": null,
+  "location_text": "Worldwide",
+  "eligibility": "worldwide",
+  "fields": [
+   "mobile",
+   "frontend"
+  ],
+  "skills": [
+   "React Native",
+   "TypeScript"
+  ],
+  "seniority": "junior",
+  "employment_type": "Full Time",
+  "salary_min": 24000,
+  "salary_max": 36000,
+  "salary_currency": "USD",
+  "salary_period": "annual",
+  "description": "This is a fictional sample job shown in demo mode. Run the worker to load real jobs.\n\nWhat you will do\n\u2022 Build features with the team\n\u2022 Review pull requests\n\nRequirements\n\u2022 React Native",
+  "expires_at": null,
+  "posted_hours_ago": 140
+ },
+ {
+  "source": "sample",
+  "source_id": "6",
+  "title": "Backend Developer (Python)",
+  "company": "Specimen Systems (fictional)",
+  "company_logo": null,
+  "url": "https://example.com/jobs/6",
+  "apply_url": null,
+  "location_text": "Anywhere",
+  "eligibility": "worldwide",
+  "fields": [
+   "backend"
+  ],
+  "skills": [
+   "Python",
+   "Django",
+   "SQL",
+   "REST APIs"
+  ],
+  "seniority": "intern",
+  "employment_type": "Full Time",
+  "salary_min": null,
+  "salary_max": null,
+  "salary_currency": null,
+  "salary_period": null,
+  "description": "This is a fictional sample job shown in demo mode. Run the worker to load real jobs.\n\nWhat you will do\n\u2022 Build features with the team\n\u2022 Review pull requests\n\nRequirements\n\u2022 Python and Django",
+  "expires_at": null,
+  "posted_hours_ago": 200
+ }
+]
