@@ -101,14 +101,16 @@ export async function JobDetail({ id, closeHref }: { id: string; closeHref: stri
         </Link>
       )}
 
-      <section aria-label="Coming soon" className="rounded-xl border border-dashed border-line-strong p-4">
-        <div className="flex gap-2.5">
-          <FileText size={17} className="mt-0.5 shrink-0 text-muted" />
-          <p className="text-[13.5px] text-ink-soft">
-            <span className="font-medium text-ink">Tailored CV and cover letter</span> arrive in Phase 3.
-          </p>
-        </div>
-      </section>
+      <Link
+        href={`/tailor/${job.id}`}
+        className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-[14px] text-ink-soft hover:border-green"
+      >
+        <FileText size={18} className="shrink-0 text-green" />
+        <span>
+          <span className="font-medium text-ink">Tailor my CV for this job.</span> Your most relevant projects first, a
+          one-page PDF, and a fact-checked cover letter.
+        </span>
+      </Link>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[14px]">
         {facts.map(([k, v]) => (

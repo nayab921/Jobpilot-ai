@@ -11,10 +11,10 @@ const ITEMS = [
   { href: "/?view=hidden", label: "Hidden", icon: EyeOff, view: "hidden" },
   { href: "/search-links", label: "LinkedIn & Google", icon: Link2, view: null },
   { href: "/profile", label: "Profile & skills", icon: UserRound, view: null },
+  { href: "/cv", label: "Master CV", icon: FileText, view: null },
 ] as const;
 
 const LATER = [
-  { label: "Tailored CV", icon: FileText, phase: "Phase 3" },
   { label: "Application tracker", icon: KanbanSquare, phase: "Phase 4" },
   { label: "Interview prep", icon: MessageSquareText, phase: "Phase 5" },
 ] as const;
