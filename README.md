@@ -1,0 +1,131 @@
+# JobPilot AI
+
+[![CI](https://github.com/nayab921/Jobpilot-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/nayab921/Jobpilot-ai/actions/workflows/ci.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E)
+
+**A personal AI job-search copilot for remote software roles that a developer in Pakistan can actually apply to.**
+
+Twice a day, JobPilot collects fresh remote jobs from public job-board APIs (and LinkedIn / Indeed postings through Google for Jobs), throws out anything that is not a software role or is limited to other countries, labels every job with *who can apply*, and shows them in a fast, filterable dashboard. Later phases add a CV match score, a tailored CV and cover letter for each job, an application tracker and mock interviews. The final "Apply" click always stays with the human.
+
+> **Live demo:** _add your Vercel link here_ · **Status:** Phase 1 of 5 complete
+
+![JobPilot dashboard](docs/screenshots/dashboard-light.png)
+
+<details>
+<summary>Dark mode, mobile and the LinkedIn link builder</summary>
+
+![Dark mode](docs/screenshots/dashboard-dark.png)
+![LinkedIn and Google Jobs link builder](docs/screenshots/search-links.png)
+<img src="docs/screenshots/mobile.png" alt="Mobile view" width="320">
+
+</details>
+
+_Screenshots use fictional sample jobs._
+
+## Why I built it
+
+Most "remote" jobs are quietly limited to the US or EU, and job boards rarely say so clearly. Checking every posting by hand wastes hours. JobPilot does that check automatically and explains its answer for each job, so I only spend time on roles I can really get.
+
+## Features (Phase 1)
+
+- **Real, fresh jobs only.** Every job keeps its original posting date and source link. Jobs older than 21 days, expired jobs and jobs no source has listed for 2 days drop out automatically.
+- **"Can I apply from Pakistan?"** Each job is labelled *Open worldwide*, *Lists Pakistan*, *Open to Asia*, *Check location* or *Pakistan only*. Rules read structured country and time-zone data where a board provides it, and also catch hidden limits in descriptions, such as "Remote - US", "must reside in Canada" or "security clearance".
+- **Software roles only, by field.** Frontend, backend, full stack, mobile, AI/ML, data, QA, DevOps, security and UI/UX design, plus 40 detected skills and an experience level for every job.
+- **Duplicate removal** across boards, keeping the most reliable copy and the earliest real posting date.
+- **Fast filters in the URL**, so any filtered view can be bookmarked: field, level, who can apply, posted within, and search.
+- **Save and hide** jobs, with optimistic UI updates.
+- **LinkedIn without scraping.** LinkedIn doesn't allow bots, so a link builder opens LinkedIn's own job search with remote, worldwide, level and "past 24 hours" filters already set.
+- **Private by design.** One-time-code sign-in, an e-mail allow-list and Postgres Row Level Security.
+- **Polished UI.** Responsive from 360 px up, light and dark themes, keyboard focus states, reduced-motion support and streaming loading states.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Sources["Public job sources"]
+        H[Himalayas API]
+        R[Remotive API]
+        O[Remote OK API]
+        J[Jobicy API]
+        W[We Work Remotely RSS]
+        A[Arbeitnow API]
+        G["JSearch: Google for Jobs<br/>(LinkedIn, Indeed, Glassdoor)"]
+    end
+
+    subgraph Worker["Python worker on GitHub Actions (cron, twice a day)"]
+        F[Fetch with retries] --> C[Classify: software? field, skills, level]
+        C --> E[Eligibility from Pakistan]
+        E --> D[De-duplicate]
+    end
+
+    Sources --> F
+    D -->|"upsert (secret key)"| DB[("Supabase Postgres<br/>Row Level Security")]
+    DB -->|"signed-in user, RLS"| Web["Next.js 16 dashboard on Vercel"]
+    Web --> U((Me))
+    U -->|Apply click| Boards[Original job posting]
+```
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript, Tailwind CSS 4 |
+| Backend worker | Python 3.11+, httpx, rule-based classification, pytest, ruff |
+| Database and auth | Supabase Postgres, Row Level Security, e-mail one-time codes |
+| Automation | GitHub Actions: scheduled collection and CI |
+| Hosting | Vercel (web), GitHub Actions (worker), Supabase free tier |
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Security
+
+- **Row Level Security on every table.** Only e-mails in `allowed_users` can read jobs or change their own statuses; anonymous requests get nothing. This was tested against a real Postgres instance.
+- **The secret database key never reaches the browser.** It is used only by the worker, from GitHub Actions secrets. The web app uses the publishable key plus the user's session.
+- **No open sign-ups.** Codes are only sent to users that already exist, and errors don't reveal whether an e-mail is registered.
+- **Third-party content is treated as untrusted.** Job descriptions are converted to plain text (never rendered as HTML), links are limited to `http(s)`, and URL parameters are validated against allow-lists.
+- **Hardened responses:** `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and HSTS.
+
+## Run it locally
+
+You need Python 3.11+ and Node.js 22+.
+
+```bash
+# 1. Collect real jobs into a local file (no accounts needed)
+cd services/worker
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+python -m jobpilot run --dry-run --out ../../data/jobs.snapshot.json
+
+# 2. Start the dashboard in demo mode (reads that file, no sign-in)
+cd ../../apps/web
+npm install
+npm run dev   # http://localhost:3000
+```
+
+To go live with Supabase, Vercel and the scheduled worker, follow **[docs/SETUP.md](docs/SETUP.md)**.
+
+## Tests
+
+```bash
+cd services/worker && pytest -q        # 84 tests: eligibility, classification, parsers, store
+cd apps/web && npm test                # filters, formatting, URL safety, search links
+cd apps/web && npm run lint && npm run typecheck
+```
+
+## Roadmap
+
+| Phase | What it adds | Status |
+| --- | --- | --- |
+| 1 | Job collection, eligibility rules, dashboard, sign-in, LinkedIn link builder | Done |
+| 2 | Match score: compare each job with my CV using embeddings and show missing skills | Next |
+| 3 | Tailored CV (same LaTeX format, true facts only) and a short cover letter per job | Planned |
+| 4 | Application tracker: applied, interview, offer, rejected; follow-up reminders | Planned |
+| 5 | Interview prep list per job and a mock interviewer with feedback | Planned |
+
+## Data sources and fair use
+
+JobPilot reads only public APIs and feeds that each site publishes for this purpose, credits the source on every job and links back to the original posting. Remotive listings arrive 24 hours late by Remotive's own terms. No listings are stored in this repository. It's a personal tool and not a job board.
+
+## License
+
+MIT © Nayab Zahra
