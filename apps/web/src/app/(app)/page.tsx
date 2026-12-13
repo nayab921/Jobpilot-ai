@@ -67,7 +67,7 @@ function Headline({ result, filters }: { result: JobsResult; filters: Filters })
       {filters.view === "new" ? <EligibilityRibbon jobs={result.jobs} /> : null}
       {result.error ? (
         <p role="alert" className="mt-4 rounded-lg bg-rose-wash px-3 py-2 text-[13.5px] text-rose">
-          Couldn&apos;t load jobs: {result.error}. Check that your e-mail is in the allow-list table.
+          Couldn&apos;t load jobs: {result.error}. Sign out and in again; if it continues, check the database setup.
         </p>
       ) : null}
     </div>

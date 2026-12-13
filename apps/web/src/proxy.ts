@@ -3,7 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { isDemoMode, supabasePublicKey, supabaseUrl } from "@/lib/config";
 
-const PUBLIC_PATHS = ["/login", "/auth/callback"];
+// Pages anyone can open. Everything else needs a signed-in user.
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth/callback"];
+// Pages a signed-in user doesn't need (they go to the dashboard instead).
+const GUEST_ONLY = ["/login", "/signup", "/forgot-password"];
 
 /**
  * Runs before every page: refreshes the Supabase session cookie and sends signed-out visitors to /login.
@@ -35,9 +38,10 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
+    if (path !== "/") url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
-  if (signedIn && path === "/login") {
+  if (signedIn && GUEST_ONLY.some((p) => path === p || path.startsWith(`${p}/`))) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.search = "";

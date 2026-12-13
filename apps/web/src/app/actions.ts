@@ -24,11 +24,18 @@ export async function setJobStatus(jobId: string, status: JobStatus | null): Pro
     else demoStatus.delete(jobId);
   } else {
     const supabase = await createSupabaseServerClient();
+    const { data } = await supabase.auth.getClaims();
+    const userId = data?.claims?.sub;
+    if (!userId) return { ok: false, error: "Your session has ended. Sign in again." };
+    // RLS also checks user_id = auth.uid(), so a user can never write another user's row.
     const { error } = status
       ? await supabase
           .from("job_status")
-          .upsert({ job_id: jobId, status, updated_at: new Date().toISOString() }, { onConflict: "job_id" })
-      : await supabase.from("job_status").delete().eq("job_id", jobId);
+          .upsert(
+            { user_id: userId, job_id: jobId, status, updated_at: new Date().toISOString() },
+            { onConflict: "user_id,job_id" },
+          )
+      : await supabase.from("job_status").delete().eq("job_id", jobId).eq("user_id", userId);
     if (error) return { ok: false, error: "Couldn't update the job. Sign in again and retry." };
   }
   revalidatePath("/");
@@ -40,5 +47,5 @@ export async function signOut(): Promise<void> {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut();
   }
-  redirect("/login");
+  redirect("/login?notice=signed-out");
 }
