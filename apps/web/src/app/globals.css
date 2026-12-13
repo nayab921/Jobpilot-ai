@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+/* Dark mode follows a `dark` class on <html> (set from the user's choice or system preference). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --paper: #f7f8f5;
+  --surface: #ffffff;
+  --sunken: #eef1ec;
+  --ink: #13201b;
+  --ink-soft: #3d4b44;
+  --muted: #67756e;
+  --line: #dde3dc;
+  --line-strong: #c4cec5;
+  --green: #0b6e4f;
+  --green-strong: #08533b;
+  --green-wash: #d9efe4;
+  --amber: #9a6a0f;
+  --amber-wash: #f7ebcf;
+  --rose: #b4372f;
+  --rose-wash: #f8dfdb;
+  --sky: #2b5d86;
+  --sky-wash: #dde9f3;
+  --focus: #0b6e4f;
+}
+
+.dark {
+  --paper: #0e1512;
+  --surface: #141d19;
+  --sunken: #0a100d;
+  --ink: #e6eee9;
+  --ink-soft: #c3cfc8;
+  --muted: #8c9a93;
+  --line: #24312b;
+  --line-strong: #34443c;
+  --green: #48c597;
+  --green-strong: #6fd8b0;
+  --green-wash: #163628;
+  --amber: #e2b24f;
+  --amber-wash: #3a2e14;
+  --rose: #f08a80;
+  --rose-wash: #3d1d1a;
+  --sky: #8cbbe0;
+  --sky-wash: #1a2c3b;
+  --focus: #6fd8b0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-green: var(--green);
+  --color-green-strong: var(--green-strong);
+  --color-green-wash: var(--green-wash);
+  --color-amber: var(--amber);
+  --color-amber-wash: var(--amber-wash);
+  --color-rose: var(--rose);
+  --color-rose-wash: var(--rose-wash);
+  --color-sky: var(--sky);
+  --color-sky-wash: var(--sky-wash);
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--green-wash);
+}
+
+/* The one orchestrated motion: the job panel slides in when a job is opened. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.panel-in {
+  animation: panel-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Long job descriptions: readable measure and spacing. */
+.prose-job {
+  max-width: 68ch;
+  white-space: pre-line;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}

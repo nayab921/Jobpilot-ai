@@ -1,0 +1,68 @@
+"use client";
+
+import clsx from "clsx";
+import { Bookmark, BriefcaseBusiness, EyeOff, FileText, Link2, MessageSquareText, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+
+const ITEMS = [
+  { href: "/", label: "New jobs", icon: BriefcaseBusiness, view: "new" },
+  { href: "/?view=saved", label: "Saved", icon: Bookmark, view: "saved" },
+  { href: "/?view=hidden", label: "Hidden", icon: EyeOff, view: "hidden" },
+  { href: "/search-links", label: "LinkedIn & Google", icon: Link2, view: null },
+] as const;
+
+const LATER = [
+  { label: "Match score", icon: Sparkles, phase: "Phase 2" },
+  { label: "Tailored CV", icon: FileText, phase: "Phase 3" },
+  { label: "Interview prep", icon: MessageSquareText, phase: "Phase 5" },
+] as const;
+
+export function Nav({ counts }: { counts?: { saved: number; hidden: number } }) {
+  const pathname = usePathname();
+  const view = useSearchParams().get("view") ?? "new";
+
+  return (
+    <nav aria-label="Main" className="flex flex-col gap-6">
+      <ul className="flex gap-1 overflow-x-auto lg:flex-col">
+        {ITEMS.map(({ href, label, icon: Icon, view: itemView }) => {
+          const active = itemView ? pathname === "/" && view === itemView : pathname === href;
+          const count = itemView === "saved" ? counts?.saved : itemView === "hidden" ? counts?.hidden : undefined;
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={clsx(
+                  "flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-[14px] font-medium",
+                  active ? "bg-green-wash text-green-strong" : "text-ink-soft hover:bg-sunken hover:text-ink",
+                )}
+              >
+                <Icon size={16} strokeWidth={2} aria-hidden="true" />
+                <span className="flex-1">{label}</span>
+                {count ? <span className="text-[12px] tabular-nums text-muted">{count}</span> : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden lg:block">
+        <p className="px-3 pb-2 text-[12px] font-medium text-muted">Coming next</p>
+        <ul className="flex flex-col gap-0.5">
+          {LATER.map(({ label, icon: Icon, phase }) => (
+            <li
+              key={label}
+              className="flex items-center gap-2.5 px-3 py-1.5 text-[13.5px] text-muted"
+              title={`Arrives in ${phase}`}
+            >
+              <Icon size={15} aria-hidden="true" />
+              <span className="flex-1">{label}</span>
+              <span className="text-[11.5px]">{phase}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  );
+}
