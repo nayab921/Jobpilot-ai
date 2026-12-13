@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, FileText, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, MapPin, Send, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { CompanyLogo } from "@/components/company-logo";
@@ -109,6 +109,16 @@ export async function JobDetail({ id, closeHref }: { id: string; closeHref: stri
         <span>
           <span className="font-medium text-ink">Tailor my CV for this job.</span> Your most relevant projects first, a
           one-page PDF, and a fact-checked cover letter.
+        </span>
+      </Link>
+      <Link
+        href={`/apply/${job.id}`}
+        className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-[14px] text-ink-soft hover:border-green"
+      >
+        <Send size={18} className="shrink-0 text-green" />
+        <span>
+          <span className="font-medium text-ink">Prepare my application.</span> CV, cover letter and ready answers for the
+          form, then track it after you apply.
         </span>
       </Link>
 

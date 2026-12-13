@@ -7,7 +7,15 @@ import { Logo } from "@/components/logo";
 import { Nav } from "@/components/nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isDemoMode } from "@/lib/config";
-import { getCurrentEmail } from "@/lib/data";
+import { getApplications, getCurrentEmail } from "@/lib/data";
+import { followUpDue, todayPk } from "@/lib/tracker";
+
+/** The sidebar, with the number of follow-ups due next to "Applications". */
+async function NavWithCounts() {
+  const { apps } = await getApplications();
+  const today = todayPk();
+  return <Nav followUps={apps.filter((a) => followUpDue(a, today)).length} />;
+}
 
 async function Account() {
   const email = await getCurrentEmail();
@@ -42,7 +50,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
         <Suspense fallback={<div className="h-10" />}>
-          <Nav />
+          <NavWithCounts />
         </Suspense>
         <div className="mt-auto hidden flex-col gap-3 border-t border-line px-1 pt-4 lg:flex">
           {demo ? (
