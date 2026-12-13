@@ -1,0 +1,32 @@
+# Decisions
+
+Short records of choices made while building JobPilot, and why.
+
+1. **No LinkedIn scraping or automation.** LinkedIn's User Agreement forbids bots and scraping, and accounts get
+   restricted for it. LinkedIn postings arrive through Google for Jobs (JSearch API), and a link builder opens
+   LinkedIn's own search with the right filters.
+2. **The human always clicks "Apply".** Auto-applying breaks job-board terms, sends low-quality applications and
+   risks accounts. JobPilot prepares everything; submitting stays manual.
+3. **Rule-based classification instead of an LLM** for fields, seniority and eligibility. It is free, fast,
+   deterministic, explainable and testable. LLMs are saved for the tasks that need language (Phases 2 to 5).
+4. **Drop restricted jobs, keep unclear ones.** A wrongly dropped job is a lost chance; a wrongly kept one costs a
+   few seconds. Unclear locations are kept and labelled *Check location*.
+5. **Trust a board's "Anywhere" less than its description.** We Work Remotely often shows "Anywhere in the World"
+   while the description says "Headquarters: Remote - US". The worker reads that line and the description first.
+6. **India, UAE and Bangladesh are not "Asia".** A role open only to India is not open to Pakistan, so country names
+   count as restrictions; only region words (Asia, APAC, South Asia) count as open to Asia.
+7. **Arbeitnow's unknown locations are dropped.** On this mostly-German board, "Remote" or a city usually means
+   remote within Germany.
+8. **GitHub Actions instead of a server for the worker.** A scheduled job needs no always-on host, costs nothing,
+   and its logs are visible in the repository.
+9. **Supabase with Row Level Security.** Free Postgres plus auth. Security lives in the database, so a bug in the
+   web app still can't expose data to someone outside the allow-list.
+10. **One-time e-mail codes, no open sign-ups.** No passwords to leak, and strangers can't create accounts.
+11. **JSearch only in the morning run.** The free plan's monthly cap allows about 4 requests a day.
+12. **Descriptions stored as plain text.** Third-party HTML is never rendered, which removes a whole class of XSS risk.
+13. **Next.js 16 with Cache Components.** The page shell renders instantly and the job list streams in.
+    Time-dependent reads call `io()` so they are never baked into a static page.
+14. **Demo mode.** The dashboard runs with no accounts, from a local snapshot or fictional sample data, which makes it
+    easy to develop and to show in interviews.
+15. **No listings in the repository.** Snapshots are git-ignored and README screenshots use fictional jobs, respecting
+    the sources' terms about redistributing their data.
