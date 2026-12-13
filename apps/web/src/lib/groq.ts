@@ -16,7 +16,8 @@ export function aiConfigured(): boolean {
   return Boolean(process.env.GROQ_API_KEY);
 }
 
-const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+// GROQ_BASE_URL exists only so tests can point at a local fake server.
+const ENDPOINT = `${process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1"}/chat/completions`;
 
 export async function groqChat(options: {
   system: string;
