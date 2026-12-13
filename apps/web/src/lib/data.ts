@@ -164,6 +164,7 @@ async function loadJob(id: string): Promise<Job | null> {
 }
 
 export async function getCurrentEmail(): Promise<string | null> {
+  await io(); // the auth client reads the clock while loading the session
   if (isDemoMode()) return null;
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();
