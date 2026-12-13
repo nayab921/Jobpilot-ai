@@ -48,7 +48,8 @@ Jobpilot-ai/
 | `jobs` | worker (secret key) | every signed-in user | shared; unique `(source, source_id)`; indexes on date, fields, skills |
 | `ingest_runs` | worker | every signed-in user | per-source counts and errors |
 | `job_status` | the owner | the owner | `(user_id, job_id)`; saved / hidden; grows into the tracker in Phase 4 |
-| `profiles` | the owner | the owner | skills, fields, levels and CV text for the match score |
+| `profiles` | the owner | the owner | skills, fields, levels, CV text and the master CV (JSON, size-capped) |
+| `ai_usage` | `use_ai_quota()` only | the owner | AI requests per user per day |
 
 Every per-user row carries `user_id`, which defaults to `auth.uid()`, and its policy is
 `user_id = auth.uid()` for both reading and writing.
@@ -63,11 +64,29 @@ Every per-user row carries `user_id`, which defaults to `auth.uid()`, and its po
 | Code sign-in | `/login/code` | A 6-digit one-time code by e-mail, for existing accounts only |
 | Forgot password | `/forgot-password` → e-mail → `/auth/callback` → `/reset-password` | The link opens a short recovery session; saving a new password signs out other devices |
 
+## Tailored CVs (Phase 3)
+
+```mermaid
+flowchart LR
+    M[(Master CV<br/>profiles.master_cv)] --> T[tailorCv: rank projects,<br/>bullets and skills by the job]
+    J[Job: title, skills,<br/>description] --> T
+    T --> P[CvDocument: A4 page,<br/>Latin Modern] --> PDF[Browser print → PDF]
+    T --> L[toLatex: escaped source] --> TEX[.tex for Overleaf]
+    T --> C[Cover letter prompt<br/>job fenced as data] --> G[Groq LLM]
+    G --> F{Fact check:<br/>skills ⊆ master CV?}
+    F -->|yes| OK[Show AI letter]
+    F -->|no, after one retry| TPL[Show template letter]
+```
+
+- Tailoring is deterministic and only reorders or drops existing items, so it can be tested and can't hallucinate.
+- The LLM writes only the cover letter (and, on request, converts pasted CV text into the master CV, which the
+  user reviews before saving).
+- `use_ai_quota()` is a `security definer` function that counts requests per user per day; the counter table has
+  no write policy, so users can't reset it.
+
 ## Later phases
 
 - **Phase 2, match score:** embed the CV and each job description (free Gemini embeddings), store a score and
   missing skills per job, and sort by score.
-- **Phase 3, tailoring:** a small FastAPI service renders the CV from the same LaTeX template, choosing and
-  ordering only true facts from a master profile, and drafts a cover letter with an LLM (Groq free tier).
 - **Phase 4, tracker:** extend `job_status` with dates, notes and follow-up reminders.
 - **Phase 5, interview prep:** a question list per job and a mock interviewer that scores answers.

@@ -9,10 +9,11 @@ The full plan from setup to the last feature. Ticked items are built, tested and
 - [x] Database schema with Row Level Security
 - [x] CI on every push: worker lint and tests, web lint, types, tests and build
 - [x] README, setup guide, architecture notes and decision log
-- [ ] **You:** create the Supabase project and run the migrations ([SETUP.md §1](SETUP.md))
+- [ ] **You:** create the Supabase project and run the three migrations ([SETUP.md §1](SETUP.md))
 - [ ] **You:** set up Brevo SMTP for e-mails ([SETUP.md §1b](SETUP.md))
 - [ ] **You:** add GitHub secrets and run "Collect jobs" once ([SETUP.md §3](SETUP.md))
 - [ ] **You:** deploy the website on Vercel ([SETUP.md §4](SETUP.md))
+- [ ] **You:** add `GROQ_API_KEY` in Vercel for AI cover letters and CV import ([SETUP.md §4](SETUP.md))
 
 ## Phase 1: Find jobs
 
@@ -47,12 +48,15 @@ The full plan from setup to the last feature. Ticked items are built, tested and
 
 ## Phase 3: Tailored CV and cover letter
 
-- [ ] Master profile: every true fact (education, projects, experience) stored once
-- [ ] Choose and order the most relevant projects and skills for each job (no invented facts)
-- [ ] Render the CV as a one-page PDF in the same LaTeX style
-- [ ] Short cover letter and answers to common form questions, drafted with a free LLM (Groq)
-- [ ] "What changed" view comparing the tailored CV with the master CV
-- [ ] Tests: no skill appears that isn't in the master profile
+- [x] Master CV editor: contact, summary, education, skills, projects, experience, activities, with live preview
+- [x] "Fill from my CV text with AI" import (reviewed by the user before saving)
+- [x] Choose and order the most relevant projects, bullets and skills for each job (no invented facts)
+- [x] One-page A4 PDF in the same LaTeX style (Latin Modern font), plus a LaTeX file for Overleaf
+- [x] Cover letter with Groq, fact-checked against the CV, one retry, safe template fallback; works without a key
+- [x] "What changed for this job" list
+- [x] Security: LaTeX escaping, prompt-injection fencing, validated CV schema, per-user daily AI cap in the database
+- [x] Tests: unit tests for schema, tailoring, LaTeX and letters; browser test with a fake AI that invents skills
+- [ ] Answers to common application questions (moves to Phase 4's application pack)
 
 ## Phase 4: Apply and track
 

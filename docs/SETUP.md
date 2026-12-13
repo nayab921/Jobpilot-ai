@@ -21,7 +21,8 @@ You will create:
    - Set a strong database password and keep it somewhere safe.
 2. When the project is ready, open **SQL Editor → New query**. Paste
    [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) and click **Run**.
-   Then do the same with [`0002_multi_user.sql`](../supabase/migrations/0002_multi_user.sql).
+   Then do the same with [`0002_multi_user.sql`](../supabase/migrations/0002_multi_user.sql) and
+   [`0003_master_cv.sql`](../supabase/migrations/0003_master_cv.sql), in that order.
    Each should end with "Success. No rows returned".
 3. **Authentication → Sign In / Providers → Email:** keep **Enable Email provider** and **Confirm email** on,
    and keep **Allow new users to sign up** on. Set **Minimum password length** to 8. Save.
@@ -93,6 +94,10 @@ Supabase project from pausing for inactivity.
    - `NEXT_PUBLIC_SUPABASE_URL` = the Project URL
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the publishable key
    - `NEXT_PUBLIC_SITE_URL` = your Vercel link (add it after the first deploy, then redeploy)
+   - `GROQ_API_KEY` = your free key from <https://console.groq.com> → API Keys (for AI cover letters and CV import).
+     It has no `NEXT_PUBLIC_` prefix, so it stays on the server.
+   - Optional: `GROQ_MODEL` (default `openai/gpt-oss-20b`) and `AI_DAILY_LIMIT` (AI requests per user per day,
+     default 20, at most 30)
 4. Click **Deploy**. When it finishes you get a link like `https://jobpilot-xyz.vercel.app`.
 5. Back in Supabase, open **Authentication → URL Configuration** and set:
    - Site URL: your Vercel link
@@ -117,6 +122,8 @@ in. Anyone else can sign up the same way; each person sees only their own saved 
 | Signed in, but "Couldn't load jobs" | Migration `0002_multi_user.sql` wasn't run (step 1.2). |
 | "No jobs collected yet" | Run the **Collect jobs** workflow (step 3.3) and check its log. |
 | A source shows an error in the log | One broken source never stops the others. It is usually temporary; check the next run. |
+| Cover letter says "Written from a template" | `GROQ_API_KEY` isn't set in Vercel, or today's AI limit was used. |
+| "Save as PDF" makes two pages | Shorten points in the master CV; the tailor page warns when the CV runs past one page. |
 | "Sign in with a code" e-mail has no code | Add `{{ .Token }}` to the Magic Link template (step 1b.6). |
 
 ## Running without any accounts (demo mode)

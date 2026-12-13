@@ -9,7 +9,7 @@
 
 Twice a day, JobPilot collects fresh remote jobs from public job-board APIs (and LinkedIn / Indeed postings through Google for Jobs), throws out anything that is not a software role or is limited to other countries, labels every job with *who can apply*, and shows them in a fast, filterable dashboard. Later phases add a CV match score, a tailored CV and cover letter for each job, an application tracker and mock interviews. The final "Apply" click always stays with the human.
 
-> **Live demo:** _add your Vercel link here_ · **Status:** Phases 1 and 2 of 5 complete, with multi-user accounts
+> **Live demo:** _add your Vercel link here_ · **Status:** Phases 1 to 3 of 5 complete, with multi-user accounts
 
 ![JobPilot dashboard](docs/screenshots/dashboard-light.png)
 
@@ -37,6 +37,8 @@ Most "remote" jobs are quietly limited to the US or EU, and job boards rarely sa
 - **Fast filters in the URL**, so any filtered view can be bookmarked: field, level, who can apply, posted within, and search.
 - **Save and hide** jobs, with optimistic UI updates.
 - **Explainable match score (Phase 2).** Paste your CV and JobPilot reads your skills. Every job gets a 0–100 score built from named parts (skills 50, field 20, level 15, location 10, freshness 5), with the skills you have and the ones worth learning. Sort by best match.
+- **Tailored CV for every job (Phase 3).** A master CV editor holds every true fact once. For each job, JobPilot moves the most relevant projects and skills to the top, keeps it to one page, and shows what changed. Download it as a PDF in the original LaTeX look (Latin Modern) or as a LaTeX file for Overleaf. **Nothing is invented**: tailoring only chooses and orders existing lines.
+- **Fact-checked cover letters.** Written with Groq's free LLM from your CV only. A checker rejects any skill your CV doesn't contain, retries once, and otherwise falls back to an honest template. Works without an AI key too.
 - **LinkedIn without scraping.** LinkedIn doesn't allow bots, so a link builder opens LinkedIn's own job search with remote, worldwide, level and "past 24 hours" filters already set.
 - **Accounts for everyone.** Sign up with e-mail confirmation, password or one-time-code sign-in, and password reset, with e-mails sent free through Brevo. Every user's saved jobs and profile are private.
 - **Polished UI.** Responsive from 360 px up, light and dark themes, keyboard focus states, reduced-motion support and streaming loading states.
@@ -70,7 +72,8 @@ flowchart LR
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript, Tailwind CSS 4 |
+| Frontend | Next.js 16 (App Router, Cache Components, Server Actions), React 19, TypeScript, Tailwind CSS 4, Zod |
+| AI | Groq (free tier, OpenAI-compatible API) for cover letters and CV import |
 | Backend worker | Python 3.11+, httpx, rule-based classification, pytest, ruff |
 | Database and auth | Supabase Postgres, Row Level Security, e-mail one-time codes |
 | Automation | GitHub Actions: scheduled collection and CI |
@@ -85,6 +88,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md
 - **The secret database key never reaches the browser.** It is used only by the worker, from GitHub Actions secrets. The web app uses the publishable key plus the user's session.
 - **No open sign-ups.** Codes are only sent to users that already exist, and errors don't reveal whether an e-mail is registered.
 - **Third-party content is treated as untrusted.** Job descriptions are converted to plain text (never rendered as HTML), links are limited to `http(s)`, and URL parameters are validated against allow-lists.
+- **AI safety.** Job descriptions are fenced as untrusted data in prompts, generated letters are checked against the CV, each user has a daily AI cap enforced by a database function they can't bypass, and the Groq key never leaves the server.
+- **LaTeX safety.** Every character with a special meaning in LaTeX is escaped, so text like `\input{...}` in a CV is printed, never executed (verified by compiling with pdflatex).
 - **Hardened responses:** `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and HSTS.
 
 ## Run it locally
@@ -123,8 +128,8 @@ The detailed checklist lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | --- | --- | --- |
 | 1 | Job collection, eligibility rules, dashboard, sign-in, LinkedIn link builder | Done |
 | 2 | Explainable match score from your profile and CV, missing skills, sort by best match | Done |
-| 3 | Tailored CV (same LaTeX format, true facts only) and a short cover letter per job | Next |
-| 4 | Application tracker: applied, interview, offer, rejected; follow-up reminders | Planned |
+| 3 | Tailored one-page CV (LaTeX look, true facts only), PDF and LaTeX downloads, fact-checked cover letter | Done |
+| 4 | Application pack and tracker: applied, interview, offer, rejected; follow-up reminders | Next |
 | 5 | Interview prep list per job and a mock interviewer with feedback | Planned |
 
 ## Data sources and fair use
