@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import sample from "./demo-sample.json";
+import type { MasterCv } from "./cv-schema";
 import { EMPTY_PROFILE, type Profile } from "./match";
 import type { Job, JobStatus } from "./types";
 
@@ -50,3 +51,11 @@ export const demoStatus: Map<string, JobStatus> = (globalForDemo.__jobpilotStatu
 // The demo profile also lives in memory, so the match score can be tried without an account.
 const globalForProfile = globalThis as unknown as { __jobpilotProfile?: { value: Profile } };
 export const demoProfile: { value: Profile } = (globalForProfile.__jobpilotProfile ??= { value: { ...EMPTY_PROFILE } });
+
+// Demo master CV and AI usage counter, kept in memory like the rest of demo mode.
+const globalForCv = globalThis as unknown as {
+  __jobpilotMasterCv?: { value: MasterCv | null };
+  __jobpilotAiUse?: { day: string; count: number };
+};
+export const demoMasterCv: { value: MasterCv | null } = (globalForCv.__jobpilotMasterCv ??= { value: null });
+export const demoAiUse: { day: string; count: number } = (globalForCv.__jobpilotAiUse ??= { day: "", count: 0 });
