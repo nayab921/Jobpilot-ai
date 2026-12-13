@@ -56,15 +56,18 @@ The full plan from setup to the last feature. Ticked items are built, tested and
 - [x] "What changed for this job" list
 - [x] Security: LaTeX escaping, prompt-injection fencing, validated CV schema, per-user daily AI cap in the database
 - [x] Tests: unit tests for schema, tailoring, LaTeX and letters; browser test with a fake AI that invents skills
-- [ ] Answers to common application questions (moves to Phase 4's application pack)
+- [x] Answers to common application questions (built in Phase 4's application pack)
 
 ## Phase 4: Apply and track
 
-- [ ] "Prepare application" pack: CV PDF, cover letter, answers, link to the original posting
-- [ ] Mark as applied with one click (the final submit on the job site stays manual)
-- [ ] Tracker board: applied → interview → offer / rejected, with notes and dates
-- [ ] Follow-up reminders after 7 days without a reply
-- [ ] Weekly summary: applications sent, replies, which fields respond best
+- [x] Migration 0004: application fields, stage history written by a trigger, cleanup that keeps tracked jobs (tested on Postgres 16)
+- [x] "Prepare application" pack: tailored CV, saved cover letter, form answers with copy buttons, link to the original posting
+- [x] Form answers: templates from the master CV, optional AI for the open questions, each AI answer fact-checked
+- [x] Mark as applied with one click (the final submit on the job site stays manual)
+- [x] Tracker board: saved → applied → interview → offer / rejected, with notes, interview time and history
+- [x] Follow-up reminders after 7 days without a reply, with a draft e-mail; due count in the sidebar
+- [x] Weekly summary: applications sent, replies, interviews, reply rate and which fields reply most
+- [x] Tests: 14 unit tests, browser test (29 checks, 30 with the fake AI), sign-up test still 22/22
 
 ## Phase 5: Interview preparation
 

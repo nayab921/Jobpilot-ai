@@ -42,3 +42,13 @@ Short records of choices made while building JobPilot, and why.
 20. **Experience stays in time order**, because recruiters expect it; only projects are reordered by relevance.
 21. **A database-enforced AI cap per user.** Sign-up is open, so one account must not be able to use up the shared
     free Groq quota. The limit lives in SQL, where the browser can't change it.
+22. **The tracker extends `job_status` instead of adding a table.** A job is saved, hidden or at one stage, never two,
+    so one row per user and job keeps the states consistent and reuses the existing policies.
+23. **History comes from a trigger.** Users have read-only access to `application_events`, so the weekly summary and
+    timeline reflect real changes, not whatever a client sends.
+24. **Tracked jobs outlive the 60-day cleanup.** Losing an application because its posting expired would break the
+    tracker, so cleanup moved into a database function that skips tracked jobs.
+25. **Dates in Pakistan time.** Follow-up dates and interview times are entered and shown in Asia/Karachi (UTC+5, no
+    daylight saving), because that's where the user is, even though the server runs in UTC.
+26. **Reminders inside the app, no e-mail or calendar access.** Follow-ups appear on the board and in the sidebar,
+    with a draft to send from the user's own account. That keeps the app free and avoids asking for Gmail permissions.
