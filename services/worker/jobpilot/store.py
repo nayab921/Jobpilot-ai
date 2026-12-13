@@ -68,8 +68,11 @@ class SupabaseStore:
             headers=patch,
             json={"is_active": False},
         ).raise_for_status()
+        # Deletes old jobs except ones a user has saved or applied to (database function, migration 0004).
         cutoff = (now - DELETE_AFTER).isoformat()
-        self.client.delete(f"{self.base}/jobs", params={"posted_at": f"lt.{cutoff}"}, headers=patch).raise_for_status()
+        self.client.post(
+            f"{self.base}/rpc/prune_old_jobs", headers=self.headers, json={"older_than": cutoff}
+        ).raise_for_status()
 
     def record_run(self, report: RunReport) -> None:
         payload = {
