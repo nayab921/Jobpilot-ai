@@ -118,7 +118,7 @@ def test_wwr_rss_parsing():
 def test_store_upserts_with_service_key_and_records_run():
     upsert = respx.post("https://db.example.co/rest/v1/jobs").mock(return_value=httpx.Response(201))
     patch = respx.patch("https://db.example.co/rest/v1/jobs").mock(return_value=httpx.Response(204))
-    delete = respx.delete("https://db.example.co/rest/v1/jobs").mock(return_value=httpx.Response(204))
+    prune = respx.post("https://db.example.co/rest/v1/rpc/prune_old_jobs").mock(return_value=httpx.Response(200, json=0))
     runs = respx.post("https://db.example.co/rest/v1/ingest_runs").mock(return_value=httpx.Response(201))
 
     from jobpilot.models import RawJob
@@ -141,7 +141,8 @@ def test_store_upserts_with_service_key_and_records_run():
     assert request.headers["Authorization"] == "Bearer service-key"
     assert "merge-duplicates" in request.headers["Prefer"]
     assert json.loads(request.content)[0]["is_active"] is True
-    assert patch.call_count == 2 and delete.call_count == 1 and runs.call_count == 1
+    assert patch.call_count == 2 and prune.call_count == 1 and runs.call_count == 1
+    assert "older_than" in json.loads(prune.calls[0].request.content)
 
 
 def test_new_secret_keys_are_sent_only_as_apikey():
