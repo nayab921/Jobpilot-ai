@@ -51,8 +51,12 @@ export type Job = {
   status?: JobStatus | null;
 };
 
+export const SORTS = ["newest", "match"] as const;
+export type Sort = (typeof SORTS)[number];
+
 export type Filters = {
   view: View;
+  sort: Sort;
   fields: Field[];
   levels: Level[];
   eligibility: Eligibility[];
