@@ -11,24 +11,22 @@ const ITEMS = [
   { href: "/?view=hidden", label: "Hidden", icon: EyeOff, view: "hidden" },
   { href: "/search-links", label: "LinkedIn & Google", icon: Link2, view: null },
   { href: "/profile", label: "Profile & skills", icon: UserRound, view: null },
+  { href: "/tracker", label: "Applications", icon: KanbanSquare, view: null },
   { href: "/cv", label: "Master CV", icon: FileText, view: null },
 ] as const;
 
-const LATER = [
-  { label: "Application tracker", icon: KanbanSquare, phase: "Phase 4" },
-  { label: "Interview prep", icon: MessageSquareText, phase: "Phase 5" },
-] as const;
+const LATER = [{ label: "Interview prep", icon: MessageSquareText, phase: "Phase 5" }] as const;
 
-export function Nav({ counts }: { counts?: { saved: number; hidden: number } }) {
+export function Nav({ followUps = 0 }: { followUps?: number }) {
   const pathname = usePathname();
   const view = useSearchParams().get("view") ?? "new";
 
   return (
     <nav aria-label="Main" className="flex flex-col gap-6">
-      <ul className="flex gap-1 overflow-x-auto lg:flex-col">
+      <ul className="relative flex gap-1 overflow-x-auto lg:flex-col">
         {ITEMS.map(({ href, label, icon: Icon, view: itemView }) => {
           const active = itemView ? pathname === "/" && view === itemView : pathname === href;
-          const count = itemView === "saved" ? counts?.saved : itemView === "hidden" ? counts?.hidden : undefined;
+          const due = href === "/tracker" ? followUps : 0;
           return (
             <li key={href}>
               <Link
@@ -41,7 +39,15 @@ export function Nav({ counts }: { counts?: { saved: number; hidden: number } }) 
               >
                 <Icon size={16} strokeWidth={2} aria-hidden="true" />
                 <span className="flex-1">{label}</span>
-                {count ? <span className="text-[12px] tabular-nums text-muted">{count}</span> : null}
+                {due ? (
+                  <span
+                    className="rounded-full bg-amber-wash px-1.5 text-[11.5px] font-semibold tabular-nums text-amber"
+                    title={`${due} follow-up${due === 1 ? "" : "s"} due`}
+                  >
+                    {due}
+                    <span className="sr-only"> follow-ups due</span>
+                  </span>
+                ) : null}
               </Link>
             </li>
           );

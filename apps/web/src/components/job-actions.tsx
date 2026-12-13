@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { Bookmark, Eye, EyeOff } from "lucide-react";
+import { Bookmark, Eye, EyeOff, KanbanSquare } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { setJobStatus } from "@/app/actions";
@@ -23,6 +24,16 @@ export function JobActions({ jobId, status }: { jobId: string; status: JobStatus
         setError(result.error);
       }
     });
+  }
+
+  // Applied, interviewing and so on: the job lives in the tracker, so Save/Hide would undo that.
+  if (current && current !== "saved" && current !== "hidden") {
+    return (
+      <Link href={`/tracker#app-${jobId}`}
+        className="inline-flex h-10 w-fit items-center gap-2 rounded-lg border border-green bg-green-wash px-3.5 text-[14px] font-medium text-green-strong">
+        <KanbanSquare size={16} /> In your applications: {current.charAt(0).toUpperCase() + current.slice(1)}
+      </Link>
+    );
   }
 
   const saved = current === "saved";
