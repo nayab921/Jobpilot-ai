@@ -47,7 +47,8 @@ Jobpilot-ai/
 | --- | --- | --- | --- |
 | `jobs` | worker (secret key) | every signed-in user | shared; unique `(source, source_id)`; indexes on date, fields, skills |
 | `ingest_runs` | worker | every signed-in user | per-source counts and errors |
-| `job_status` | the owner | the owner | `(user_id, job_id)`; saved / hidden; grows into the tracker in Phase 4 |
+| `job_status` | the owner | the owner | `(user_id, job_id)`; saved, hidden or a tracker stage, plus applied date, follow-up date, interview time, notes, cover letter and form answers (all size-checked) |
+| `application_events` | trigger only | the owner | one row per stage change, for the timeline and weekly summary |
 | `profiles` | the owner | the owner | skills, fields, levels, CV text and the master CV (JSON, size-capped) |
 | `ai_usage` | `use_ai_quota()` only | the owner | AI requests per user per day |
 
@@ -84,9 +85,27 @@ flowchart LR
 - `use_ai_quota()` is a `security definer` function that counts requests per user per day; the counter table has
   no write policy, so users can't reset it.
 
+## Applications (Phase 4)
+
+```
+job ──► /apply/[id] pack ──► user submits on the job site ──► "I've applied"
+                                                              │
+         job_status: status=applied, applied_at, follow_up_on = today + 7 (Pakistan time)
+         trigger ──► application_events (saved → applied)
+                                                              │
+/tracker board ◄──────────────────────────────────────────────┘
+  move stage (select) ──► stagePatch(): a reply clears the follow-up
+  follow-up due ──► draft e-mail ──► "I've followed up" moves it a week ahead
+  weeklySummary(): applied, replies and interviews in the last 7 days, reply rate, replies by field
+```
+
+- `lib/tracker.ts` holds every rule as pure functions (stages, dates, follow-ups, summary), unit-tested.
+- `lib/answers.ts` builds form answers from the master CV. With AI on, the three open questions are rewritten and
+  each answer that names a skill the CV lacks is swapped back to the template.
+- The worker no longer deletes old jobs directly: `prune_old_jobs()` keeps any job a user has saved or applied to.
+
 ## Later phases
 
 - **Phase 2, match score:** embed the CV and each job description (free Gemini embeddings), store a score and
   missing skills per job, and sort by score.
-- **Phase 4, tracker:** extend `job_status` with dates, notes and follow-up reminders.
 - **Phase 5, interview prep:** a question list per job and a mock interviewer that scores answers.

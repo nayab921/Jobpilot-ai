@@ -39,6 +39,7 @@ Most "remote" jobs are quietly limited to the US or EU, and job boards rarely sa
 - **Explainable match score (Phase 2).** Paste your CV and JobPilot reads your skills. Every job gets a 0–100 score built from named parts (skills 50, field 20, level 15, location 10, freshness 5), with the skills you have and the ones worth learning. Sort by best match.
 - **Tailored CV for every job (Phase 3).** A master CV editor holds every true fact once. For each job, JobPilot moves the most relevant projects and skills to the top, keeps it to one page, and shows what changed. Download it as a PDF in the original LaTeX look (Latin Modern) or as a LaTeX file for Overleaf. **Nothing is invented**: tailoring only chooses and orders existing lines.
 - **Fact-checked cover letters.** Written with Groq's free LLM from your CV only. A checker rejects any skill your CV doesn't contain, retries once, and otherwise falls back to an honest template. Works without an AI key too.
+- **Application pack and tracker (Phase 4).** One page per job with the tailored CV, a saved cover letter and ready answers to the questions most forms ask, each with a copy button. You submit on the job site yourself, then press "I've applied". A board tracks saved, applied, interview, offer and rejected jobs with notes, interview times and a full history. After 7 days without a reply you get a follow-up reminder with a draft e-mail, and a weekly summary shows your reply rate and which fields reply most.
 - **LinkedIn without scraping.** LinkedIn doesn't allow bots, so a link builder opens LinkedIn's own job search with remote, worldwide, level and "past 24 hours" filters already set.
 - **Accounts for everyone.** Sign up with e-mail confirmation, password or one-time-code sign-in, and password reset, with e-mails sent free through Brevo. Every user's saved jobs and profile are private.
 - **Polished UI.** Responsive from 360 px up, light and dark themes, keyboard focus states, reduced-motion support and streaming loading states.
@@ -88,8 +89,9 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md
 - **The secret database key never reaches the browser.** It is used only by the worker, from GitHub Actions secrets. The web app uses the publishable key plus the user's session.
 - **No open sign-ups.** Codes are only sent to users that already exist, and errors don't reveal whether an e-mail is registered.
 - **Third-party content is treated as untrusted.** Job descriptions are converted to plain text (never rendered as HTML), links are limited to `http(s)`, and URL parameters are validated against allow-lists.
-- **AI safety.** Job descriptions are fenced as untrusted data in prompts, generated letters are checked against the CV, each user has a daily AI cap enforced by a database function they can't bypass, and the Groq key never leaves the server.
+- **AI safety.** Job descriptions are fenced as untrusted data in prompts, generated letters and form answers are checked against the CV, each user has a daily AI cap enforced by a database function they can't bypass, and the Groq key never leaves the server.
 - **LaTeX safety.** Every character with a special meaning in LaTeX is escaped, so text like `\input{...}` in a CV is printed, never executed (verified by compiling with pdflatex).
+- **History users can't forge.** The application timeline is written by a database trigger; users can read their own history but have no permission to write it.
 - **Hardened responses:** `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and HSTS.
 
 ## Run it locally
@@ -114,8 +116,8 @@ To go live with Supabase, Vercel and the scheduled worker, follow **[docs/SETUP.
 ## Tests
 
 ```bash
-cd services/worker && pytest -q        # 84 tests: eligibility, classification, parsers, store
-cd apps/web && npm test                # filters, formatting, URL safety, search links
+cd services/worker && pytest -q        # 85 tests: eligibility, classification, parsers, store
+cd apps/web && npm test                # 81 tests: filters, match, tailoring, cover letters, tracker, answers
 cd apps/web && npm run lint && npm run typecheck
 ```
 
@@ -129,8 +131,8 @@ The detailed checklist lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | 1 | Job collection, eligibility rules, dashboard, sign-in, LinkedIn link builder | Done |
 | 2 | Explainable match score from your profile and CV, missing skills, sort by best match | Done |
 | 3 | Tailored one-page CV (LaTeX look, true facts only), PDF and LaTeX downloads, fact-checked cover letter | Done |
-| 4 | Application pack and tracker: applied, interview, offer, rejected; follow-up reminders | Next |
-| 5 | Interview prep list per job and a mock interviewer with feedback | Planned |
+| 4 | Application pack and tracker: applied, interview, offer, rejected; follow-up reminders, weekly summary | Done |
+| 5 | Interview prep list per job and a mock interviewer with feedback | Next |
 
 ## Data sources and fair use
 
