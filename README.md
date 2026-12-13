@@ -9,7 +9,7 @@
 
 Twice a day, JobPilot collects fresh remote jobs from public job-board APIs (and LinkedIn / Indeed postings through Google for Jobs), throws out anything that is not a software role or is limited to other countries, labels every job with *who can apply*, and shows them in a fast, filterable dashboard. Later phases add a CV match score, a tailored CV and cover letter for each job, an application tracker and mock interviews. The final "Apply" click always stays with the human.
 
-> **Live demo:** _add your Vercel link here_ · **Status:** Phase 1 of 5 complete, with multi-user accounts
+> **Live demo:** _add your Vercel link here_ · **Status:** Phases 1 and 2 of 5 complete, with multi-user accounts
 
 ![JobPilot dashboard](docs/screenshots/dashboard-light.png)
 
@@ -28,7 +28,7 @@ _Screenshots use fictional sample jobs._
 
 Most "remote" jobs are quietly limited to the US or EU, and job boards rarely say so clearly. Checking every posting by hand wastes hours. JobPilot does that check automatically and explains its answer for each job, so I only spend time on roles I can really get.
 
-## Features (Phase 1)
+## Features
 
 - **Real, fresh jobs only.** Every job keeps its original posting date and source link. Jobs older than 21 days, expired jobs and jobs no source has listed for 2 days drop out automatically.
 - **"Can I apply from Pakistan?"** Each job is labelled *Open worldwide*, *Lists Pakistan*, *Open to Asia*, *Check location* or *Pakistan only*. Rules read structured country and time-zone data where a board provides it, and also catch hidden limits in descriptions, such as "Remote - US", "must reside in Canada" or "security clearance".
@@ -36,6 +36,7 @@ Most "remote" jobs are quietly limited to the US or EU, and job boards rarely sa
 - **Duplicate removal** across boards, keeping the most reliable copy and the earliest real posting date.
 - **Fast filters in the URL**, so any filtered view can be bookmarked: field, level, who can apply, posted within, and search.
 - **Save and hide** jobs, with optimistic UI updates.
+- **Explainable match score (Phase 2).** Paste your CV and JobPilot reads your skills. Every job gets a 0–100 score built from named parts (skills 50, field 20, level 15, location 10, freshness 5), with the skills you have and the ones worth learning. Sort by best match.
 - **LinkedIn without scraping.** LinkedIn doesn't allow bots, so a link builder opens LinkedIn's own job search with remote, worldwide, level and "past 24 hours" filters already set.
 - **Accounts for everyone.** Sign up with e-mail confirmation, password or one-time-code sign-in, and password reset, with e-mails sent free through Brevo. Every user's saved jobs and profile are private.
 - **Polished UI.** Responsive from 360 px up, light and dark themes, keyboard focus states, reduced-motion support and streaming loading states.
@@ -115,11 +116,14 @@ cd apps/web && npm run lint && npm run typecheck
 
 ## Roadmap
 
+The detailed checklist lives in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+
 | Phase | What it adds | Status |
 | --- | --- | --- |
 | 1 | Job collection, eligibility rules, dashboard, sign-in, LinkedIn link builder | Done |
-| 2 | Match score: compare each job with my CV using embeddings and show missing skills | Next |
-| 3 | Tailored CV (same LaTeX format, true facts only) and a short cover letter per job | Planned |
+| 2 | Explainable match score from your profile and CV, missing skills, sort by best match | Done |
+| 3 | Tailored CV (same LaTeX format, true facts only) and a short cover letter per job | Next |
 | 4 | Application tracker: applied, interview, offer, rejected; follow-up reminders | Planned |
 | 5 | Interview prep list per job and a mock interviewer with feedback | Planned |
 

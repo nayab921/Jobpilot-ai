@@ -37,12 +37,12 @@ The full plan from setup to the last feature. Ticked items are built, tested and
 
 ## Phase 2: Match score
 
-- [ ] Profile page: name, headline, skills, fields, levels, CV text
-- [ ] Read skills from pasted CV text automatically
-- [ ] Explainable 0–100 match score per job: skills, field, level, location, freshness
-- [ ] "Matched" and "missing" skills on every job
-- [ ] Sort the list by best match
-- [ ] Tests for the scoring rules
+- [x] Profile page: name, headline, skills, fields, levels, CV text (private to each user, RLS)
+- [x] Read skills from pasted CV text automatically (same skill list as the worker, kept in sync by a test)
+- [x] Explainable 0–100 match score per job: skills 50, field 20, level 15, location 10, freshness 5
+- [x] "Matched" and "missing" skills on every job, with a per-part breakdown
+- [x] Sort the list by best match
+- [x] Tests for the scoring rules (10 cases) and the CV skill reader
 - [ ] Later option: semantic similarity with free Gemini embeddings
 
 ## Phase 3: Tailored CV and cover letter
