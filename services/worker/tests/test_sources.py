@@ -142,3 +142,9 @@ def test_store_upserts_with_service_key_and_records_run():
     assert "merge-duplicates" in request.headers["Prefer"]
     assert json.loads(request.content)[0]["is_active"] is True
     assert patch.call_count == 2 and delete.call_count == 1 and runs.call_count == 1
+
+
+def test_new_secret_keys_are_sent_only_as_apikey():
+    store = SupabaseStore("https://db.example.co", "sb_secret_abc")
+    assert store.headers["apikey"] == "sb_secret_abc"
+    assert "Authorization" not in store.headers
