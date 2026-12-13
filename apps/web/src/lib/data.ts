@@ -58,6 +58,7 @@ function withScores(jobs: Job[], profile: Profile | null, filters: Filters): Sco
 }
 
 export async function getProfile(): Promise<Profile | null> {
+  await io(); // per-user data: always read at request time, never cached into a page
   if (isDemoMode()) return demoProfile.value;
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
@@ -170,6 +171,7 @@ export async function getCurrentEmail(): Promise<string | null> {
 
 /** The signed-in user's master CV, or null if they haven't made one yet. */
 export async function getMasterCv(): Promise<MasterCv | null> {
+  await io();
   if (isDemoMode()) return demoMasterCv.value;
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.from("profiles").select("master_cv").maybeSingle();
