@@ -90,3 +90,20 @@ def test_skills_are_detected_without_false_positives():
     assert "REST APIs" not in skills
     assert "Machine" not in " ".join(skills)
     assert "AI" not in extract_skills("Email Developer", [], "Build responsive HTML emails")
+
+
+def test_web_skill_list_matches_worker():
+    """apps/web/src/lib/skills.ts must list the same skills and patterns as SKILLS here."""
+    import json
+    import re
+    from pathlib import Path
+
+    from jobpilot.classify import SKILLS
+
+    ts_file = Path(__file__).resolve().parents[3] / "apps" / "web" / "src" / "lib" / "skills.ts"
+    if not ts_file.exists():  # the worker can be installed on its own
+        return
+    pairs = re.findall(r'^\s*\[("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")\],$', ts_file.read_text(), re.MULTILINE)
+    web = {json.loads(n): json.loads(p) for n, p in pairs}
+    worker = {name: rx.pattern[len("(?<![a-z0-9])(?:") : -len(")(?![a-z0-9])")] for name, rx in SKILLS.items()}
+    assert web == worker
