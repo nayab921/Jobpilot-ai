@@ -214,7 +214,7 @@ SKILLS: dict[str, re.Pattern[str]] = {
     "FastAPI": _rx(r"fastapi"),
     "Flask": _rx(r"flask"),
     "Java": _rx(r"java"),
-    "Spring": _rx(r"spring(?: boot)?"),
+    "Spring": _rx(r"spring boot", r"spring framework", r"spring mvc", r"java spring"),
     "Go": _rx(r"golang", r"go developer", r"go engineer"),
     "Rust": _rx(r"rust"),
     "C#/.NET": _rx(r"c#", r"\.net", r"asp\.net", r"dotnet"),
