@@ -27,7 +27,7 @@ describe("parseFilters", () => {
   });
 
   it("round-trips through the query string", () => {
-    const f = { ...DEFAULT_FILTERS, fields: ["ai_ml" as const], maxAgeDays: 3, query: "python" };
+    const f = { ...DEFAULT_FILTERS, sort: "match" as const, fields: ["ai_ml" as const], maxAgeDays: 3, query: "python" };
     const params = Object.fromEntries(new URLSearchParams(filtersToSearch(f)));
     expect(parseFilters(params)).toEqual(f);
   });

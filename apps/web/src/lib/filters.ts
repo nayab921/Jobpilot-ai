@@ -2,11 +2,13 @@ import {
   ELIGIBILITY,
   FIELDS,
   LEVELS,
+  SORTS,
   VIEWS,
   type Eligibility,
   type Field,
   type Filters,
   type Level,
+  type Sort,
   type View,
 } from "./types";
 
@@ -14,6 +16,7 @@ export const AGE_OPTIONS = [1, 3, 7, 14, 21] as const;
 
 export const DEFAULT_FILTERS: Filters = {
   view: "new",
+  sort: "newest",
   fields: [],
   levels: ["intern", "entry", "junior", "mid", "unspecified"],
   eligibility: ["worldwide", "pakistan", "asia", "maybe"],
@@ -33,8 +36,10 @@ export function parseFilters(params: RawParams): Filters {
   const view = (VIEWS as readonly string[]).includes(String(params.view)) ? (params.view as View) : "new";
   const age = Number(params.age);
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
+  const sort = (SORTS as readonly string[]).includes(String(params.sort)) ? (params.sort as Sort) : "newest";
   return {
     view,
+    sort,
     fields: params.field === undefined ? DEFAULT_FILTERS.fields : list<Field>(params.field, FIELDS),
     levels: params.level === undefined ? DEFAULT_FILTERS.levels : list<Level>(params.level, LEVELS),
     eligibility:
@@ -49,6 +54,7 @@ export function filtersToSearch(filters: Filters, extra: Record<string, string |
   const sp = new URLSearchParams();
   const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
   if (filters.view !== DEFAULT_FILTERS.view) sp.set("view", filters.view);
+  if (filters.sort !== DEFAULT_FILTERS.sort) sp.set("sort", filters.sort);
   if (!same(filters.fields, DEFAULT_FILTERS.fields)) sp.set("field", filters.fields.join(","));
   if (!same(filters.levels, DEFAULT_FILTERS.levels)) sp.set("level", filters.levels.join(","));
   if (!same(filters.eligibility, DEFAULT_FILTERS.eligibility)) sp.set("elig", filters.eligibility.join(","));
