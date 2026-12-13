@@ -1,0 +1,171 @@
+{
+ "contact": {
+  "name": "Sara Example",
+  "email": "sara@example.com",
+  "phone": "0300-0000000",
+  "location": "Lahore, Pakistan",
+  "links": [
+   {
+    "label": "github.com/sara-example",
+    "url": "https://github.com/sara-example"
+   }
+  ]
+ },
+ "summary": "Software Engineering graduate with a 3.5 CGPA and a strong focus on modern Frontend Development. Experienced in building responsive web interfaces and full-stack ecosystems. Passionate about AI/EdTech products and skilled at translating complex requirements into intuitive, user-centric designs. Eager to contribute to {company}'s mission by building scalable, high-performance web applications.",
+ "education": [
+  {
+   "school": "Example University",
+   "degree": "BS Software Engineering",
+   "location": "Wah Campus, Pakistan",
+   "dates": "Sep 2022 – June 2026",
+   "details": [
+    "CGPA: 3.5/4.0",
+    "Focus: Frontend Engineering, UI/UX Design, Software Quality Assurance, Technical Documentation."
+   ]
+  }
+ ],
+ "skills": [
+  {
+   "group": "Frontend Development",
+   "items": [
+    "React",
+    "React Native",
+    "Next.js",
+    "TypeScript",
+    "HTML5",
+    "CSS3",
+    "Tailwind CSS",
+    "Bootstrap"
+   ]
+  },
+  {
+   "group": "Programming & Tools",
+   "items": [
+    "Python",
+    "FastAPI",
+    "MySQL",
+    "Git (Version Control)",
+    "Figma (Prototyping)",
+    "REST APIs"
+   ]
+  },
+  {
+   "group": "AI & LLMs",
+   "items": [
+    "RAG",
+    "LangChain",
+    "ChromaDB (Vector DB)",
+    "Embeddings",
+    "LLM APIs (Groq, Gemini)"
+   ]
+  },
+  {
+   "group": "Engineering Processes",
+   "items": [
+    "Agile/Scrum",
+    "SDLC",
+    "Technical Documentation (SRS/UML)",
+    "Software Testing (Pytest)"
+   ]
+  },
+  {
+   "group": "DevOps & Architecture",
+   "items": [
+    "Docker",
+    "Jenkins",
+    "GitHub Actions",
+    "CI/CD Pipelines",
+    "Render",
+    "Vercel"
+   ]
+  }
+ ],
+ "projects": [
+  {
+   "name": "Zarkhez: AI-Driven Irrigation Web Ecosystem",
+   "note": "3rd Position in Dept.",
+   "tech": [
+    "React",
+    "Tailwind",
+    "IoT"
+   ],
+   "link": "",
+   "bullets": [
+    "Designed and developed a fully responsive dashboard focusing on intuitive user experience and real-time data visualization.",
+    "Integrated hardware sensor feeds with an aesthetic UI, ensuring seamless performance and cross-browser compatibility."
+   ]
+  },
+  {
+   "name": "DocuMind: Chat with your PDFs (RAG Application)",
+   "note": "",
+   "tech": [
+    "Next.js",
+    "FastAPI",
+    "LangChain",
+    "ChromaDB"
+   ],
+   "link": "https://github.com/sara-example/documind",
+   "bullets": [
+    "Built and deployed a full-stack RAG app that answers questions about uploaded PDFs with page-level citations, streaming responses (SSE) into a Next.js + TypeScript chat UI.",
+    "Developed the ingestion pipeline (PDF parsing, chunking, embeddings, ChromaDB vector search) with a FastAPI REST API and Groq LLM.",
+    "Cut peak server memory from ~679 MB to ~152 MB by making the embedding provider configurable, enabling free-tier deployment with Docker and GitHub Actions CI."
+   ]
+  },
+  {
+   "name": "Custom AI Model Implementation",
+   "note": "",
+   "tech": [
+    "Python",
+    "Machine Learning"
+   ],
+   "link": "",
+   "bullets": [
+    "Built a proprietary ML model and optimized its integration into a functional frontend application environment."
+   ]
+  },
+  {
+   "name": "CI/CD Infrastructure & Monitoring",
+   "note": "",
+   "tech": [
+    "DevOps",
+    "AWS"
+   ],
+   "link": "",
+   "bullets": [
+    "Automated deployment workflows and implemented live system health monitoring using Grafana and Prometheus."
+   ]
+  }
+ ],
+ "experience": [
+  {
+   "role": "Frontend Web Developer (Student Mentor)",
+   "org": "Example University",
+   "location": "Wah Cantt, Pakistan",
+   "dates": "Jan 2025 – June 2026",
+   "bullets": [
+    "Engineered user-friendly web applications using React and Tailwind, focusing on accessibility and responsive design.",
+    "Managed source code via Git and mentored juniors on frontend best practices and efficient debugging techniques."
+   ]
+  },
+  {
+   "role": "UI/UX & Frontend Web Developer (Intern)",
+   "org": "Example Rail Authority",
+   "location": "Rawalpindi, Pakistan",
+   "dates": "April 2026 – May 2026",
+   "bullets": [
+    "Conceptualized and redesigned modern web portal interfaces, improving user accessibility for large-scale government infrastructure projects."
+   ]
+  }
+ ],
+ "extrasTitle": "Leadership & Communication",
+ "extras": [
+  {
+   "title": "President, University Literary Society",
+   "text": "Managed team operations and coordinated cross-functional events."
+  },
+  {
+   "title": "University Debater",
+   "text": "Strong communication skills with an ability to present complex technical ideas clearly."
+  }
+ ]
+}
