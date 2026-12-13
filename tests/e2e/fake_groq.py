@@ -1,5 +1,6 @@
 """Fake Groq: first cover-letter reply invents Kubernetes (to test the fact check), later replies are honest.
-Set MODE=always_bad to make every reply invent a skill."""
+Set MODE=always_bad to make every reply invent a skill.
+Application answers come back as JSON: "why_company" invents Kubernetes, the other two are honest."""
 import json, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 CALLS = {"n": 0}
@@ -7,6 +8,11 @@ BAD = "Dear Hiring Team,\n\nI have three years of Kubernetes experience and love
 GOOD = ("Dear Hiring Team,\n\nI'm applying for this role. I built DocuMind, a RAG app with FastAPI and Python, and "
         "cut its memory from 679 MB to 152 MB.\n\nI also built the Zarkhez dashboard with React and Tailwind.\n\n"
         "Kind regards,\nSara Example")
+ANSWERS = json.dumps({
+    "about": "I'm a software engineering graduate who builds full-stack AI apps with Python and React. (fake AI)",
+    "why_company": "I have run Kubernetes clusters in production and want to do that here.",
+    "why_role": "I built DocuMind, a RAG app with FastAPI and Python, so this role fits what I do. (fake AI)",
+})
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
@@ -15,7 +21,7 @@ class H(BaseHTTPRequestHandler):
         CALLS["n"] += 1
         system = body["messages"][0]["content"]
         bad = os.environ.get("MODE") == "always_bad" or "Do NOT mention" not in system
-        text = BAD if bad else GOOD
+        text = ANSWERS if "job application questions" in system else BAD if bad else GOOD
         data = json.dumps({"choices": [{"message": {"content": text}}]}).encode()
         self.send_response(200); self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
