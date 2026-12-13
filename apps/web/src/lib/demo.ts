@@ -7,6 +7,7 @@ import path from "node:path";
 import sample from "./demo-sample.json";
 import type { MasterCv } from "./cv-schema";
 import { EMPTY_PROFILE, type Profile } from "./match";
+import type { AppEvent, Application } from "./tracker";
 import type { Job, JobStatus } from "./types";
 
 type StoredJob = Omit<Job, "id" | "status">;
@@ -59,3 +60,17 @@ const globalForCv = globalThis as unknown as {
 };
 export const demoMasterCv: { value: MasterCv | null } = (globalForCv.__jobpilotMasterCv ??= { value: null });
 export const demoAiUse: { day: string; count: number } = (globalForCv.__jobpilotAiUse ??= { day: "", count: 0 });
+
+// Demo applications: the extra tracker details and the stage history, both in memory.
+export type DemoApp = Omit<Application, "job" | "status">;
+const globalForApps = globalThis as unknown as { __jobpilotApps?: Map<string, DemoApp>; __jobpilotEvents?: AppEvent[] };
+export const demoApps: Map<string, DemoApp> = (globalForApps.__jobpilotApps ??= new Map());
+export const demoEvents: AppEvent[] = (globalForApps.__jobpilotEvents ??= []);
+
+/** Sets a demo status and records the change in the history, like the database trigger does. */
+export function demoSetStatus(jobId: string, status: JobStatus | null): void {
+  const from = demoStatus.get(jobId) ?? null;
+  if (status) demoStatus.set(jobId, status);
+  else demoStatus.delete(jobId);
+  if (status && status !== from) demoEvents.push({ job_id: jobId, from_status: from, to_status: status, at: new Date().toISOString() });
+}

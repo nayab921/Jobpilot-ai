@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { isDemoMode } from "@/lib/config";
-import { demoProfile, demoStatus } from "@/lib/demo";
+import { demoProfile, demoSetStatus } from "@/lib/demo";
 import type { Profile } from "@/lib/match";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { FIELDS, LEVELS, STATUSES, type Field, type JobStatus, type Level } from "@/lib/types";
@@ -21,8 +21,7 @@ export async function setJobStatus(jobId: string, status: JobStatus | null): Pro
   }
 
   if (isDemoMode()) {
-    if (status) demoStatus.set(jobId, status);
-    else demoStatus.delete(jobId);
+    demoSetStatus(jobId, status);
   } else {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase.auth.getClaims();
@@ -39,7 +38,7 @@ export async function setJobStatus(jobId: string, status: JobStatus | null): Pro
       : await supabase.from("job_status").delete().eq("job_id", jobId).eq("user_id", userId);
     if (error) return { ok: false, error: "Couldn't update the job. Sign in again and retry." };
   }
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

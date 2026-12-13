@@ -3,11 +3,12 @@ import "server-only";
 import { io } from "next/cache";
 
 import { isDemoMode } from "./config";
-import { demoAiUse, demoJobs, demoMasterCv, demoProfile, demoStatus, usingSnapshot } from "./demo";
+import { demoAiUse, demoApps, demoEvents, demoJobs, demoMasterCv, demoProfile, demoStatus, usingSnapshot } from "./demo";
 import { parseMasterCv, type MasterCv } from "./cv-schema";
 import { matchesFilters } from "./filters";
 import { EMPTY_PROFILE, hasProfile, scoreJob, type Match, type Profile } from "./match";
 import { createSupabaseServerClient } from "./supabase/server";
+import { isStage, type AppEvent, type Application, type Stage } from "./tracker";
 import type { Filters, IngestRun, Job, JobStatus } from "./types";
 
 // Columns for the list (descriptions are only loaded for the job that is open).
@@ -193,4 +194,75 @@ export async function takeAiQuota(): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("use_ai_quota", { daily_limit: AI_DAILY_LIMIT });
   return !error && data === true;
+}
+
+const APP_COLUMNS = "status,applied_at,interview_at,follow_up_on,note,cover_letter,answers,updated_at";
+const APP_JOB_COLUMNS = "id,title,company,company_logo,url,source,fields,eligibility,posted_at";
+
+const EMPTY_DETAILS = {
+  applied_at: null,
+  interview_at: null,
+  follow_up_on: null,
+  note: null,
+  cover_letter: null,
+  answers: {},
+} satisfies Omit<Application, "job" | "status" | "updated_at">;
+
+/** Every job in the user's tracker (saved and later stages; hidden jobs are left out), plus its stage history. */
+export async function getApplications(): Promise<{ apps: Application[]; events: AppEvent[] }> {
+  await io();
+  if (isDemoMode()) {
+    const jobs = new Map(demoJobs().map((j) => [j.id, j]));
+    const apps: Application[] = [];
+    for (const [id, status] of demoStatus) {
+      const job = jobs.get(id);
+      if (!job || !isStage(status)) continue;
+      apps.push({ job, status, updated_at: new Date().toISOString(), ...EMPTY_DETAILS, ...demoApps.get(id) });
+    }
+    return { apps: apps.sort((a, b) => b.updated_at.localeCompare(a.updated_at)), events: [...demoEvents] };
+  }
+  const supabase = await createSupabaseServerClient();
+  const [{ data: rows }, { data: events }] = await Promise.all([
+    supabase
+      .from("job_status")
+      .select(`${APP_COLUMNS},job:jobs(${APP_JOB_COLUMNS})`)
+      .neq("status", "hidden")
+      .order("updated_at", { ascending: false })
+      .limit(500),
+    supabase.from("application_events").select("job_id,from_status,to_status,at").order("at", { ascending: false }).limit(2000),
+  ]);
+  const apps = ((rows ?? []) as unknown as (Application & { job: Application["job"] | null })[]).filter(
+    (r): r is Application => Boolean(r.job) && isStage(r.status),
+  );
+  return { apps, events: (events ?? []) as AppEvent[] };
+}
+
+/** The tracker entry for one job, or null when the job isn't tracked yet. */
+export type TrackedApp = Omit<Application, "job" | "status"> & { status: Stage | null };
+
+export async function getApplication(jobId: string): Promise<TrackedApp | null> {
+  await io();
+  if (isDemoMode()) {
+    const status = demoStatus.get(jobId) ?? null;
+    const details = demoApps.get(jobId);
+    if (!status && !details) return null;
+    return { ...EMPTY_DETAILS, updated_at: new Date().toISOString(), ...details, status: isStage(status) ? status : null };
+  }
+  if (!/^[0-9a-f-]{36}$/i.test(jobId)) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("job_status").select(APP_COLUMNS).eq("job_id", jobId).maybeSingle();
+  if (!data) return null;
+  return { ...(data as unknown as TrackedApp), status: isStage(data.status) ? data.status : null };
+}
+
+export async function getEvents(jobId: string): Promise<AppEvent[]> {
+  await io();
+  if (isDemoMode()) return demoEvents.filter((e) => e.job_id === jobId);
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("application_events")
+    .select("job_id,from_status,to_status,at")
+    .eq("job_id", jobId)
+    .order("at", { ascending: true });
+  return (data ?? []) as AppEvent[];
 }
