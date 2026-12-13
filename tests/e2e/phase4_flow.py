@@ -12,6 +12,7 @@ import phase3_flow
 from phase3_flow import CV, fill_master_cv
 
 APP = os.environ.get("APP", "http://localhost:3100")
+EXPECT_AI = os.environ.get("EXPECT_AI", "none")  # none | fixed (fake_groq.py running)
 OUT = os.environ.get("OUT", ".")
 results = []
 
@@ -58,6 +59,14 @@ async def main():
         start = await pg.get_by_role("textbox", name="When can you start?", exact=True).input_value()
         why = await pg.get_by_role("textbox", name="Why do you want to work here?", exact=True).input_value()
         check("answers filled from the CV", start == "I can start immediately." and len(why) > 40, start)
+        about = await pg.get_by_role("textbox", name="Tell us about yourself", exact=True).input_value()
+        if EXPECT_AI == "fixed":
+            notes = await pg.get_by_role("status").all_inner_texts()
+            check("honest AI answers are kept", about.endswith("(fake AI)"), about)
+            check("an AI answer that invents a skill is replaced by the template",
+                  "Kubernetes" not in why and any("Kept the template for: Why do you want to work here?" in n for n in notes), why)
+        else:
+            check("template answers without AI", "(fake AI)" not in about, about)
 
         await pg.get_by_role("textbox", name="What are your salary expectations?", exact=True).fill("Open to discuss, around USD 1,000 a month.")
         await pg.get_by_role("button", name="Copy answer: When can you start?").click()
