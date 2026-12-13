@@ -27,11 +27,11 @@ class SupabaseStore:
             raise ValueError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required")
         self.base = url.rstrip("/") + "/rest/v1"
         self.client = client or httpx.Client(timeout=60)
-        self.headers = {
-            "apikey": service_key,
-            "Authorization": f"Bearer {service_key}",
-            "Content-Type": "application/json",
-        }
+        self.headers = {"apikey": service_key, "Content-Type": "application/json"}
+        # Legacy service_role keys are JWTs and also go in Authorization. New secret keys (sb_secret_...)
+        # are not JWTs; Supabase's gateway reads them from the apikey header alone.
+        if not service_key.startswith("sb_secret_"):
+            self.headers["Authorization"] = f"Bearer {service_key}"
 
     def upsert_jobs(self, jobs: list[Job], seen_at: datetime) -> int:
         written = 0

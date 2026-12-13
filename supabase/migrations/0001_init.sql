@@ -80,8 +80,8 @@ create table if not exists public.job_status (
 create table if not exists public.preferences (
   email          text primary key references public.allowed_users (email) on delete cascade,
   fields         text[] not null default '{frontend,fullstack,ai_ml}',
-  seniority      text[] not null default '{intern,entry,junior,unspecified}',
-  eligibility    text[] not null default '{worldwide,pakistan,asia}',
+  seniority      text[] not null default '{intern,entry,junior,mid,unspecified}',
+  eligibility    text[] not null default '{worldwide,pakistan,asia,maybe}',
   max_age_days   int    not null default 14 check (max_age_days between 1 and 60),
   updated_at     timestamptz not null default now()
 );
@@ -126,6 +126,16 @@ create policy "users manage own preferences"
 create policy "users see own allow-list row"
   on public.allowed_users for select to authenticated
   using (email = lower(auth.jwt() ->> 'email'));
+
+-- ---------------------------------------------------------------------------
+-- Explicit grants (newer Supabase projects don't expose new tables to the API automatically).
+-- Anonymous visitors get nothing; signed-in users still pass through the RLS policies above.
+-- ---------------------------------------------------------------------------
+revoke all on public.jobs, public.job_status, public.preferences, public.ingest_runs, public.allowed_users from anon;
+grant select on public.jobs, public.ingest_runs, public.allowed_users to authenticated;
+grant select, insert, update, delete on public.job_status, public.preferences to authenticated;
+grant all on public.jobs, public.job_status, public.preferences, public.ingest_runs, public.allowed_users to service_role;
+grant usage, select on all sequences in schema public to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Add yourself (replace with your login e-mail, lower case):
