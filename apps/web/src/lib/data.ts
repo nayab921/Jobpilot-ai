@@ -3,7 +3,8 @@ import "server-only";
 import { io } from "next/cache";
 
 import { isDemoMode } from "./config";
-import { demoJobs, demoProfile, demoStatus, usingSnapshot } from "./demo";
+import { demoAiUse, demoJobs, demoMasterCv, demoProfile, demoStatus, usingSnapshot } from "./demo";
+import { parseMasterCv, type MasterCv } from "./cv-schema";
 import { matchesFilters } from "./filters";
 import { EMPTY_PROFILE, hasProfile, scoreJob, type Match, type Profile } from "./match";
 import { createSupabaseServerClient } from "./supabase/server";
@@ -165,4 +166,29 @@ export async function getCurrentEmail(): Promise<string | null> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getClaims();
   return (data?.claims?.email as string | undefined) ?? null;
+}
+
+/** The signed-in user's master CV, or null if they haven't made one yet. */
+export async function getMasterCv(): Promise<MasterCv | null> {
+  if (isDemoMode()) return demoMasterCv.value;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("profiles").select("master_cv").maybeSingle();
+  if (!data?.master_cv) return null;
+  const parsed = parseMasterCv(data.master_cv);
+  return parsed.ok ? parsed.cv : null;
+}
+
+export const AI_DAILY_LIMIT = Math.min(Math.max(Number(process.env.AI_DAILY_LIMIT) || 20, 1), 30);
+
+/** Counts one AI request for the current user. False once today's limit is used up. */
+export async function takeAiQuota(): Promise<boolean> {
+  if (isDemoMode()) {
+    const today = new Date().toISOString().slice(0, 10);
+    if (demoAiUse.day !== today) Object.assign(demoAiUse, { day: today, count: 0 });
+    demoAiUse.count += 1;
+    return demoAiUse.count <= AI_DAILY_LIMIT;
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("use_ai_quota", { daily_limit: AI_DAILY_LIMIT });
+  return !error && data === true;
 }
