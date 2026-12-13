@@ -35,3 +35,10 @@ Short records of choices made while building JobPilot, and why.
     easy to develop and to show in interviews.
 15. **No listings in the repository.** Snapshots are git-ignored and README screenshots use fictional jobs, respecting
     the sources' terms about redistributing their data.
+18. **Tailoring never writes CV text.** It only chooses, orders and trims lines from the master CV. The one place an
+    LLM writes is the cover letter, which is checked against the CV before it is shown.
+19. **PDF through the browser's print, not a server.** Vercel's free tier has no TeX. An A4 page in Latin Modern with
+    print CSS gives the same look; the LaTeX source is offered too for anyone who wants pdflatex or Overleaf.
+20. **Experience stays in time order**, because recruiters expect it; only projects are reordered by relevance.
+21. **A database-enforced AI cap per user.** Sign-up is open, so one account must not be able to use up the shared
+    free Groq quota. The limit lives in SQL, where the browser can't change it.
