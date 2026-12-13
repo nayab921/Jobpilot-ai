@@ -20,8 +20,13 @@ Short records of choices made while building JobPilot, and why.
 8. **GitHub Actions instead of a server for the worker.** A scheduled job needs no always-on host, costs nothing,
    and its logs are visible in the repository.
 9. **Supabase with Row Level Security.** Free Postgres plus auth. Security lives in the database, so a bug in the
-   web app still can't expose data to someone outside the allow-list.
-10. **One-time e-mail codes, no open sign-ups.** No passwords to leak, and strangers can't create accounts.
+   web app still can't expose one user's data to another.
+10. **Open sign-up with confirmed e-mails** (changed from a single-user allow-list). Anyone can use the tool; an
+    account only works after its e-mail is confirmed. Password and one-time-code sign-in are both offered.
+16. **Brevo as the free SMTP server.** Supabase's own mailer only reaches the project's team. Brevo's free plan
+    sends 300 e-mails a day and accepts a verified Gmail sender, so no domain is needed to start.
+17. **Auth errors never reveal whether an e-mail is registered** (sign-up, reset and code forms give the same
+    answer either way), and post-login redirects only accept same-site paths.
 11. **JSearch only in the morning run.** The free plan's monthly cap allows about 4 requests a day.
 12. **Descriptions stored as plain text.** Third-party HTML is never rendered, which removes a whole class of XSS risk.
 13. **Next.js 16 with Cache Components.** The page shell renders instantly and the job list streams in.

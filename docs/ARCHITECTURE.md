@@ -45,11 +45,23 @@ Jobpilot-ai/
 
 | Table | Written by | Read by | Notes |
 | --- | --- | --- | --- |
-| `jobs` | worker (secret key) | allowed users | unique `(source, source_id)`; indexes on date, fields, skills |
-| `job_status` | allowed users | allowed users | saved / hidden; grows into the tracker in Phase 4 |
-| `preferences` | the user | the user | default filters per user |
-| `ingest_runs` | worker | allowed users | per-source counts and errors |
-| `allowed_users` | you, in SQL Editor | the user (own row) | the allow-list behind every policy |
+| `jobs` | worker (secret key) | every signed-in user | shared; unique `(source, source_id)`; indexes on date, fields, skills |
+| `ingest_runs` | worker | every signed-in user | per-source counts and errors |
+| `job_status` | the owner | the owner | `(user_id, job_id)`; saved / hidden; grows into the tracker in Phase 4 |
+| `profiles` | the owner | the owner | skills, fields, levels and CV text for the match score |
+
+Every per-user row carries `user_id`, which defaults to `auth.uid()`, and its policy is
+`user_id = auth.uid()` for both reading and writing.
+
+## Sign-in flows
+
+| Flow | Pages | What happens |
+| --- | --- | --- |
+| Sign up | `/signup` | Supabase stores the account unconfirmed and e-mails a link (via Brevo SMTP) |
+| Confirm | `/auth/callback` | The link's code or token is verified, a session cookie is set, the user lands on the dashboard |
+| Sign in | `/login` | E-mail and password; unconfirmed accounts get "send the link again" |
+| Code sign-in | `/login/code` | A 6-digit one-time code by e-mail, for existing accounts only |
+| Forgot password | `/forgot-password` → e-mail → `/auth/callback` → `/reset-password` | The link opens a short recovery session; saving a new password signs out other devices |
 
 ## Later phases
 

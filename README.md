@@ -9,7 +9,7 @@
 
 Twice a day, JobPilot collects fresh remote jobs from public job-board APIs (and LinkedIn / Indeed postings through Google for Jobs), throws out anything that is not a software role or is limited to other countries, labels every job with *who can apply*, and shows them in a fast, filterable dashboard. Later phases add a CV match score, a tailored CV and cover letter for each job, an application tracker and mock interviews. The final "Apply" click always stays with the human.
 
-> **Live demo:** _add your Vercel link here_ · **Status:** Phase 1 of 5 complete
+> **Live demo:** _add your Vercel link here_ · **Status:** Phase 1 of 5 complete, with multi-user accounts
 
 ![JobPilot dashboard](docs/screenshots/dashboard-light.png)
 
@@ -37,7 +37,7 @@ Most "remote" jobs are quietly limited to the US or EU, and job boards rarely sa
 - **Fast filters in the URL**, so any filtered view can be bookmarked: field, level, who can apply, posted within, and search.
 - **Save and hide** jobs, with optimistic UI updates.
 - **LinkedIn without scraping.** LinkedIn doesn't allow bots, so a link builder opens LinkedIn's own job search with remote, worldwide, level and "past 24 hours" filters already set.
-- **Private by design.** One-time-code sign-in, an e-mail allow-list and Postgres Row Level Security.
+- **Accounts for everyone.** Sign up with e-mail confirmation, password or one-time-code sign-in, and password reset, with e-mails sent free through Brevo. Every user's saved jobs and profile are private.
 - **Polished UI.** Responsive from 360 px up, light and dark themes, keyboard focus states, reduced-motion support and streaming loading states.
 
 ## Architecture
@@ -79,7 +79,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md
 
 ## Security
 
-- **Row Level Security on every table.** Only e-mails in `allowed_users` can read jobs or change their own statuses; anonymous requests get nothing. This was tested against a real Postgres instance.
+- **Row Level Security on every table.** Signed-in users can read the shared job list, but each user can only read and write their own saved jobs and profile; anonymous requests get nothing. Tested against a real Postgres instance with two users.
+- **Careful sign-in.** Confirmed e-mails only, password rules with a strength meter, no account enumeration in any form, same-site-only redirects after login, other devices signed out after a password reset, optional Cloudflare Turnstile CAPTCHA, and Supabase's rate limits. A 22-step browser test covers every flow ([tests/e2e](tests/e2e)).
 - **The secret database key never reaches the browser.** It is used only by the worker, from GitHub Actions secrets. The web app uses the publishable key plus the user's session.
 - **No open sign-ups.** Codes are only sent to users that already exist, and errors don't reveal whether an e-mail is registered.
 - **Third-party content is treated as untrusted.** Job descriptions are converted to plain text (never rendered as HTML), links are limited to `http(s)`, and URL parameters are validated against allow-lists.

@@ -6,7 +6,8 @@ You will create:
 
 | What | Where | Why |
 | --- | --- | --- |
-| Database and sign-in | Supabase | Stores jobs and your saved/hidden list; sends sign-in codes |
+| Database and sign-in | Supabase | Stores jobs, accounts, saved lists and profiles |
+| E-mail sending | Brevo (free SMTP) | Delivers confirmation, reset and code e-mails to any address |
 | Scheduled worker | GitHub Actions (this repo) | Collects jobs twice a day |
 | Website | Vercel | The dashboard you open every day |
 | Google for Jobs key (optional) | RapidAPI (JSearch) | Adds LinkedIn / Indeed postings indexed by Google |
@@ -18,27 +19,50 @@ You will create:
 1. Go to <https://supabase.com>, sign in with GitHub, and click **New project**.
    - Name: `jobpilot`. Region: the one closest to you (for Pakistan, **South Asia (Mumbai)**).
    - Set a strong database password and keep it somewhere safe.
-2. When the project is ready, open **SQL Editor → New query**. Paste the whole file
+2. When the project is ready, open **SQL Editor → New query**. Paste
    [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) and click **Run**.
-   You should see "Success. No rows returned".
-3. In a new query, add your e-mail to the allow-list (lower case) and run it:
-
-   ```sql
-   insert into public.allowed_users (email) values ('your.email@gmail.com');
-   ```
-
-4. **Authentication → Users → Add user → Create new user.** Enter the same e-mail, any password, and
-   tick **Auto confirm user**. (JobPilot only sends codes to users that already exist.)
-5. **Authentication → Sign In / Providers → Email:** turn **off** "Allow new users to sign up", then save.
-6. **Authentication → Emails → Magic Link** template: make sure the body contains `{{ .Token }}` so the
-   e-mail shows a 6-digit code. For example, add the line `Your code: {{ .Token }}`. Save.
-7. **Project Settings → API Keys.** Copy three values for later:
+   Then do the same with [`0002_multi_user.sql`](../supabase/migrations/0002_multi_user.sql).
+   Each should end with "Success. No rows returned".
+3. **Authentication → Sign In / Providers → Email:** keep **Enable Email provider** and **Confirm email** on,
+   and keep **Allow new users to sign up** on. Set **Minimum password length** to 8. Save.
+4. **Project Settings → API Keys.** Copy three values for later:
    - Project URL (looks like `https://abcd.supabase.co`)
    - **Publishable key** (`sb_publishable_...`), safe for the website
    - **Secret key** (`sb_secret_...`), **never** put it in the website or in Git
 
 > Older projects show "anon" and "service_role" keys instead. They work too: anon = publishable,
 > service_role = secret.
+
+## 1b. Free e-mail sending with Brevo (needed for sign-up and password reset)
+
+Supabase's built-in e-mail only delivers to members of your Supabase team, so real users would never get
+their confirmation links. Brevo's free plan sends 300 e-mails a day.
+
+1. Create a free account at <https://www.brevo.com>.
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender.** Use the Gmail address you want e-mails to
+   come from (for example your own), and confirm it from the e-mail Brevo sends you.
+3. **SMTP & API → SMTP tab → Generate a new SMTP key.** Copy the key. Note the **SMTP server**
+   (`smtp-relay.brevo.com`), **Port** (`587`) and **Login** shown on that page.
+4. In Supabase: **Authentication → Emails → SMTP Settings → Enable custom SMTP** and fill in:
+   - Sender e-mail: the sender you verified in step 2. Sender name: `JobPilot`
+   - Host `smtp-relay.brevo.com`, port `587`, username = the Brevo **Login**, password = the **SMTP key**
+   Save. Supabase tests the connection when you save.
+5. **Authentication → Rate Limits:** set "Rate limit for sending emails" to about `100` per hour.
+6. **Authentication → Emails → Templates:**
+   - **Magic Link**: add the line `Your sign-in code: {{ .Token }}` so "Sign in with a code" works.
+   - The **Confirm signup** and **Reset password** templates already contain the link; you can reword them.
+
+> Tip: without your own domain, some e-mails may land in spam the first time. Mark one as "Not spam".
+> Later you can add a domain in Brevo for better delivery.
+
+### Optional: a CAPTCHA against bots (free)
+
+1. In Cloudflare (free account) open **Turnstile → Add widget**, add your Vercel domain and `localhost`.
+2. Copy the **site key** and the **secret key**.
+3. Supabase: **Authentication → Attack Protection → Enable CAPTCHA protection**, choose **Turnstile**, paste the
+   secret key.
+4. Vercel: add the environment variable `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = the site key, and redeploy.
+   The forms then show the check automatically.
 
 ## 2. JSearch key (optional, recommended)
 
@@ -68,14 +92,17 @@ Supabase project from pausing for inactivity.
 3. **Environment Variables:**
    - `NEXT_PUBLIC_SUPABASE_URL` = the Project URL
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the publishable key
+   - `NEXT_PUBLIC_SITE_URL` = your Vercel link (add it after the first deploy, then redeploy)
 4. Click **Deploy**. When it finishes you get a link like `https://jobpilot-xyz.vercel.app`.
 5. Back in Supabase, open **Authentication → URL Configuration** and set:
    - Site URL: your Vercel link
-   - Redirect URLs: add `https://jobpilot-xyz.vercel.app/auth/callback`
+   - Redirect URLs: add `https://jobpilot-xyz.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback`
+     for local testing)
 
-## 5. Sign in
+## 5. Create your account
 
-Open your Vercel link, enter your e-mail, and type the 6-digit code from the e-mail. Done.
+Open your Vercel link → **Create an account** → open the confirmation e-mail → click the link. You are signed
+in. Anyone else can sign up the same way; each person sees only their own saved jobs and profile.
 
 ---
 
@@ -83,11 +110,14 @@ Open your Vercel link, enter your e-mail, and type the 6-digit code from the e-m
 
 | What you see | What to do |
 | --- | --- |
-| "Couldn't send a code" | The user doesn't exist yet (step 1.4), or Supabase's free e-mail limit was hit. Wait an hour and retry. |
-| Signed in, but "Couldn't load jobs" | Your e-mail isn't in `allowed_users`, or it has capital letters. Re-run step 1.3 in lower case. |
+| "The app couldn't send the e-mail" | Custom SMTP isn't set up or the Brevo key is wrong (step 1b.4). |
+| No e-mail arrives | Check spam. Check Brevo → **Transactional → Logs**. Check Supabase rate limits (step 1b.5). |
+| Confirmation link says "expired" | Links work once and expire. Sign in to get "Send the confirmation link again". |
+| Link opens localhost or the wrong site | Fix **Site URL** and **Redirect URLs** (step 4.5) and `NEXT_PUBLIC_SITE_URL`. |
+| Signed in, but "Couldn't load jobs" | Migration `0002_multi_user.sql` wasn't run (step 1.2). |
 | "No jobs collected yet" | Run the **Collect jobs** workflow (step 3.3) and check its log. |
 | A source shows an error in the log | One broken source never stops the others. It is usually temporary; check the next run. |
-| E-mail has a link, not a code | Add `{{ .Token }}` to the Magic Link template (step 1.6). The link also works if step 4.5 is done. |
+| "Sign in with a code" e-mail has no code | Add `{{ .Token }}` to the Magic Link template (step 1b.6). |
 
 ## Running without any accounts (demo mode)
 
