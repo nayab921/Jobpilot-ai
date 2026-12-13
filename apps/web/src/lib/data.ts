@@ -3,8 +3,9 @@ import "server-only";
 import { io } from "next/cache";
 
 import { isDemoMode } from "./config";
-import { demoJobs, demoStatus, usingSnapshot } from "./demo";
+import { demoJobs, demoProfile, demoStatus, usingSnapshot } from "./demo";
 import { matchesFilters } from "./filters";
+import { EMPTY_PROFILE, hasProfile, scoreJob, type Match, type Profile } from "./match";
 import { createSupabaseServerClient } from "./supabase/server";
 import type { Filters, IngestRun, Job, JobStatus } from "./types";
 
@@ -15,8 +16,11 @@ const LIST_COLUMNS =
 
 const MAX_RESULTS = 300;
 
+export type ScoredJob = Job & { match?: Match };
+
 export type JobsResult = {
-  jobs: Job[];
+  jobs: ScoredJob[];
+  profile: Profile | null;
   counts: { new: number; saved: number; hidden: number };
   lastRun: IngestRun | null;
   demo: boolean;
@@ -43,12 +47,33 @@ function applyView(jobs: Job[], statuses: Map<string, JobStatus>, filters: Filte
   return { list, counts };
 }
 
+/** Adds a match score to each job when the user has a profile, and sorts by it if asked. */
+function withScores(jobs: Job[], profile: Profile | null, filters: Filters): ScoredJob[] {
+  if (!hasProfile(profile)) return jobs;
+  const now = new Date();
+  const scored = jobs.map((job) => ({ ...job, match: scoreJob(job, profile, now) }));
+  if (filters.sort === "match") scored.sort((a, b) => b.match.score - a.match.score);
+  return scored;
+}
+
+export async function getProfile(): Promise<Profile | null> {
+  if (isDemoMode()) return demoProfile.value;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("profiles")
+    .select("full_name,headline,skills,fields,levels,cv_text")
+    .maybeSingle();
+  return data ? ({ ...EMPTY_PROFILE, ...data } as Profile) : null;
+}
+
 export async function getJobs(filters: Filters): Promise<JobsResult> {
   await io(); // results depend on the current time ("posted in the last N days"), so never prerender them
   if (isDemoMode()) {
     const { list, counts } = applyView(demoJobs(), demoStatus, filters);
+    const profile = demoProfile.value;
     return {
-      jobs: list.slice(0, MAX_RESULTS),
+      jobs: withScores(list, profile, filters).slice(0, MAX_RESULTS),
+      profile,
       counts,
       lastRun: null,
       demo: true,
@@ -102,8 +127,10 @@ export async function getJobs(filters: Filters): Promise<JobsResult> {
     .order("id", { ascending: false })
     .limit(1);
 
+  const profile = await getProfile();
   return {
-    jobs: list.slice(0, MAX_RESULTS),
+    jobs: withScores(list, profile, filters).slice(0, MAX_RESULTS),
+    profile,
     counts,
     lastRun: (runRows?.[0] as IngestRun | undefined) ?? null,
     demo: false,
@@ -112,8 +139,15 @@ export async function getJobs(filters: Filters): Promise<JobsResult> {
   };
 }
 
-export async function getJob(id: string): Promise<Job | null> {
+export async function getJob(id: string): Promise<ScoredJob | null> {
   await io();
+  const job = await loadJob(id);
+  if (!job) return null;
+  const profile = await getProfile();
+  return hasProfile(profile) ? { ...job, match: scoreJob(job, profile) } : job;
+}
+
+async function loadJob(id: string): Promise<Job | null> {
   if (isDemoMode()) {
     const job = demoJobs().find((j) => j.id === id);
     return job ? { ...job, status: demoStatus.get(id) ?? null } : null;

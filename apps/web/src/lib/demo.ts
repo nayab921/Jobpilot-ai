@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import sample from "./demo-sample.json";
+import { EMPTY_PROFILE, type Profile } from "./match";
 import type { Job, JobStatus } from "./types";
 
 type StoredJob = Omit<Job, "id" | "status">;
@@ -45,3 +46,7 @@ export function usingSnapshot(): boolean {
 // Saved / hidden state in demo mode lives in memory for the life of the dev server.
 const globalForDemo = globalThis as unknown as { __jobpilotStatus?: Map<string, JobStatus> };
 export const demoStatus: Map<string, JobStatus> = (globalForDemo.__jobpilotStatus ??= new Map());
+
+// The demo profile also lives in memory, so the match score can be tried without an account.
+const globalForProfile = globalThis as unknown as { __jobpilotProfile?: { value: Profile } };
+export const demoProfile: { value: Profile } = (globalForProfile.__jobpilotProfile ??= { value: { ...EMPTY_PROFILE } });

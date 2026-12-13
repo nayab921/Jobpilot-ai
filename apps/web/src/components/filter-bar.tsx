@@ -40,7 +40,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-export function FilterBar({ filters }: { filters: Filters }) {
+export function FilterBar({ filters, canSortByMatch }: { filters: Filters; canSortByMatch: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState(filters.query);
@@ -74,7 +74,7 @@ export function FilterBar({ filters }: { filters: Filters }) {
   return (
     <div className={clsx("flex flex-col gap-3 transition-opacity", pending && "opacity-60")} aria-busy={pending}>
       <div className="flex flex-wrap items-center gap-2">
-        <label className="relative min-w-[220px] flex-1">
+        <label className="relative w-full">
           <span className="sr-only">Search jobs</span>
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
           <input
@@ -100,6 +100,24 @@ export function FilterBar({ filters }: { filters: Filters }) {
             ))}
           </select>
         </label>
+        {canSortByMatch ? (
+          <div role="group" aria-label="Sort" className="flex h-10 rounded-lg border border-line bg-surface p-0.5 text-[13.5px]">
+            {(["newest", "match"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={filters.sort === s}
+                onClick={() => apply({ sort: s })}
+                className={clsx(
+                  "rounded-md px-3 font-medium",
+                  filters.sort === s ? "bg-green-wash text-green-strong" : "text-ink-soft hover:text-ink",
+                )}
+              >
+                {s === "newest" ? "Newest" : "Best match"}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}

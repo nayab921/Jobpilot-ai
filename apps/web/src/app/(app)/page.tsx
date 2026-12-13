@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Inbox } from "lucide-react";
+import { Inbox, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -9,6 +9,7 @@ import { JobDetail } from "@/components/job-detail";
 import { JobRow } from "@/components/job-row";
 import { getJobs, type JobsResult } from "@/lib/data";
 import { filtersToSearch, parseFilters } from "@/lib/filters";
+import { hasProfile } from "@/lib/match";
 import { ELIGIBILITY_INFO, exactDate, timeAgo } from "@/lib/format";
 import { ELIGIBILITY, type Filters, type Job } from "@/lib/types";
 
@@ -109,7 +110,21 @@ async function JobsScreen({ searchParams }: { searchParams: Promise<Record<strin
       >
         <div className="flex flex-col gap-6 border-b border-line px-5 pt-8 pb-6 sm:px-6">
           <Headline result={result} filters={filters} />
-          {filters.view === "new" ? <FilterBar key={closeHref} filters={filters} /> : null}
+          {filters.view === "new" && !hasProfile(result.profile) ? (
+            <Link
+              href="/profile"
+              className="flex items-center gap-3 rounded-xl border border-green/40 bg-green-wash/60 px-4 py-3 text-[14px] text-ink-soft hover:border-green"
+            >
+              <UserRound size={18} className="shrink-0 text-green" />
+              <span>
+                <span className="font-medium text-ink">Add your skills</span> to see a match score on every job and sort by
+                best match.
+              </span>
+            </Link>
+          ) : null}
+          {filters.view === "new" ? (
+            <FilterBar key={closeHref} filters={filters} canSortByMatch={hasProfile(result.profile)} />
+          ) : null}
         </div>
         {result.jobs.length ? (
           <ul>

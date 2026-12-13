@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Bookmark, BriefcaseBusiness, EyeOff, FileText, Link2, MessageSquareText, Sparkles } from "lucide-react";
+import { Bookmark, BriefcaseBusiness, EyeOff, FileText, KanbanSquare, Link2, MessageSquareText, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
@@ -10,11 +10,12 @@ const ITEMS = [
   { href: "/?view=saved", label: "Saved", icon: Bookmark, view: "saved" },
   { href: "/?view=hidden", label: "Hidden", icon: EyeOff, view: "hidden" },
   { href: "/search-links", label: "LinkedIn & Google", icon: Link2, view: null },
+  { href: "/profile", label: "Profile & skills", icon: UserRound, view: null },
 ] as const;
 
 const LATER = [
-  { label: "Match score", icon: Sparkles, phase: "Phase 2" },
   { label: "Tailored CV", icon: FileText, phase: "Phase 3" },
+  { label: "Application tracker", icon: KanbanSquare, phase: "Phase 4" },
   { label: "Interview prep", icon: MessageSquareText, phase: "Phase 5" },
 ] as const;
 

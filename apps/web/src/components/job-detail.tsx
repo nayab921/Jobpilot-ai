@@ -1,9 +1,10 @@
-import { ArrowLeft, ExternalLink, FileText, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, MapPin, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { CompanyLogo } from "@/components/company-logo";
 import { EligibilityBadge } from "@/components/eligibility-badge";
 import { JobActions } from "@/components/job-actions";
+import { MatchBreakdown } from "@/components/match-breakdown";
 import { getJob } from "@/lib/data";
 import {
   ELIGIBILITY_INFO,
@@ -85,13 +86,22 @@ export async function JobDetail({ id, closeHref }: { id: string; closeHref: stri
         <JobActions jobId={job.id} status={job.status ?? null} />
       </div>
 
-      <section aria-label="Coming soon" className="grid gap-2 rounded-xl border border-dashed border-line-strong p-4 sm:grid-cols-2">
-        <div className="flex gap-2.5">
-          <Sparkles size={17} className="mt-0.5 shrink-0 text-muted" />
-          <p className="text-[13.5px] text-ink-soft">
-            <span className="font-medium text-ink">Match score</span> against your CV arrives in Phase 2.
-          </p>
-        </div>
+      {job.match ? (
+        <MatchBreakdown match={job.match} />
+      ) : (
+        <Link
+          href="/profile"
+          className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-[14px] text-ink-soft hover:border-green"
+        >
+          <UserRound size={18} className="shrink-0 text-green" />
+          <span>
+            <span className="font-medium text-ink">See how well you match.</span> Add your skills in your profile to get a
+            score and the skills you&apos;re missing.
+          </span>
+        </Link>
+      )}
+
+      <section aria-label="Coming soon" className="rounded-xl border border-dashed border-line-strong p-4">
         <div className="flex gap-2.5">
           <FileText size={17} className="mt-0.5 shrink-0 text-muted" />
           <p className="text-[13.5px] text-ink-soft">
