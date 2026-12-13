@@ -8,6 +8,7 @@ import {
   followUpDue,
   followUpEmail,
   stagePatch,
+  toPkInput,
   todayPk,
   weeklySummary,
   type AppEvent,
@@ -40,6 +41,8 @@ describe("dates", () => {
     expect(addDays("2026-12-28", 7)).toBe("2027-01-04");
     expect(daysSince("2026-12-10T10:00:00Z", now)).toBe(3);
     expect(daysSince(null, now)).toBeNull();
+    expect(toPkInput("2026-12-13T10:00:00Z")).toBe("2026-12-13T15:00");
+    expect(toPkInput(null)).toBe("");
   });
 });
 

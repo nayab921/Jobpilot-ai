@@ -128,3 +128,19 @@ export function weeklySummary(apps: Application[], events: AppEvent[], now: Date
       .sort((a, b) => b.replies / b.applied - a.replies / a.applied || b.applied - a.applied),
   };
 }
+
+/** An ISO time as a Pakistan-time value for <input type="datetime-local"> (YYYY-MM-DDTHH:mm). */
+export function toPkInput(iso: string | null): string {
+  if (!iso) return "";
+  const pk = new Date(new Date(iso).getTime() + 5 * 3_600_000); // Pakistan has no daylight saving: always UTC+5
+  return pk.toISOString().slice(0, 16);
+}
+
+export function formatPk(iso: string, withTime = true): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    ...(withTime ? { hour: "numeric", minute: "2-digit", hour12: true } : {}),
+    timeZone: "Asia/Karachi",
+  }).format(new Date(iso));
+}
