@@ -12,10 +12,9 @@ const ITEMS = [
   { href: "/search-links", label: "LinkedIn & Google", icon: Link2, view: null },
   { href: "/profile", label: "Profile & skills", icon: UserRound, view: null },
   { href: "/tracker", label: "Applications", icon: KanbanSquare, view: null },
+  { href: "/interview", label: "Interview prep", icon: MessageSquareText, view: null },
   { href: "/cv", label: "Master CV", icon: FileText, view: null },
 ] as const;
-
-const LATER = [{ label: "Interview prep", icon: MessageSquareText, phase: "Phase 5" }] as const;
 
 export function Nav({ followUps = 0 }: { followUps?: number }) {
   const pathname = usePathname();
@@ -25,7 +24,7 @@ export function Nav({ followUps = 0 }: { followUps?: number }) {
     <nav aria-label="Main" className="flex flex-col gap-6">
       <ul className="relative flex gap-1 overflow-x-auto lg:flex-col">
         {ITEMS.map(({ href, label, icon: Icon, view: itemView }) => {
-          const active = itemView ? pathname === "/" && view === itemView : pathname === href;
+          const active = itemView ? pathname === "/" && view === itemView : pathname === href || pathname.startsWith(`${href}/`);
           const due = href === "/tracker" ? followUps : 0;
           return (
             <li key={href}>
@@ -54,22 +53,6 @@ export function Nav({ followUps = 0 }: { followUps?: number }) {
         })}
       </ul>
 
-      <div className="hidden lg:block">
-        <p className="px-3 pb-2 text-[12px] font-medium text-muted">Coming next</p>
-        <ul className="flex flex-col gap-0.5">
-          {LATER.map(({ label, icon: Icon, phase }) => (
-            <li
-              key={label}
-              className="flex items-center gap-2.5 px-3 py-1.5 text-[13.5px] text-muted"
-              title={`Arrives in ${phase}`}
-            >
-              <Icon size={15} aria-hidden="true" />
-              <span className="flex-1">{label}</span>
-              <span className="text-[11.5px]">{phase}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
     </nav>
   );
 }
