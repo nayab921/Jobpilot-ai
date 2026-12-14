@@ -1,6 +1,7 @@
 """Fake Groq: first cover-letter reply invents Kubernetes (to test the fact check), later replies are honest.
 Set MODE=always_bad to make every reply invent a skill.
-Application answers come back as JSON: "why_company" invents Kubernetes, the other two are honest."""
+Application answers come back as JSON: "why_company" invents Kubernetes, the other two are honest.
+Mock interview reviews score every answer 7 (14 for the first, to test clamping) and add a summary."""
 import json, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 CALLS = {"n": 0}
@@ -21,7 +22,12 @@ class H(BaseHTTPRequestHandler):
         CALLS["n"] += 1
         system = body["messages"][0]["content"]
         bad = os.environ.get("MODE") == "always_bad" or "Do NOT mention" not in system
-        text = ANSWERS if "job application questions" in system else BAD if bad else GOOD
+        if "interview coach" in system:
+            n = body["messages"][1]["content"].count("<answer>")
+            items = [{"score": 14 if i == 0 else 7, "strengths": ["Clear and direct. (fake AI)"], "improve": ["Add a result."]} for i in range(n)]
+            text = json.dumps({"items": items, "summary": "Solid practice round. (fake AI review)"})
+        else:
+            text = ANSWERS if "job application questions" in system else BAD if bad else GOOD
         data = json.dumps({"choices": [{"message": {"content": text}}]}).encode()
         self.send_response(200); self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data)
