@@ -52,3 +52,10 @@ Short records of choices made while building JobPilot, and why.
     daylight saving), because that's where the user is, even though the server runs in UTC.
 26. **Reminders inside the app, no e-mail or calendar access.** Follow-ups appear on the board and in the sidebar,
     with a draft to send from the user's own account. That keeps the app free and avoids asking for Gmail permissions.
+27. **Rules first, AI second, for interview feedback.** Rule-based scoring is instant, free and always available, and
+    it rewards what interviewers listen for. AI adds one review per session instead of one call per answer, so a mock
+    interview costs one request of the daily quota.
+28. **Browser voice instead of ElevenLabs for now.** The browser can read questions aloud and turn speech into text
+    for free. ElevenLabs sounds better but needs a key and its free plan is only minutes a month, so it stays optional.
+29. **Gap questions stay honest.** For a skill the job wants and the CV lacks, the prep sheet asks how you'd learn it,
+    and the scorer flags any other skill an answer claims that isn't on the CV.

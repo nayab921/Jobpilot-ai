@@ -40,6 +40,7 @@ Most "remote" jobs are quietly limited to the US or EU, and job boards rarely sa
 - **Tailored CV for every job (Phase 3).** A master CV editor holds every true fact once. For each job, JobPilot moves the most relevant projects and skills to the top, keeps it to one page, and shows what changed. Download it as a PDF in the original LaTeX look (Latin Modern) or as a LaTeX file for Overleaf. **Nothing is invented**: tailoring only chooses and orders existing lines.
 - **Fact-checked cover letters.** Written with Groq's free LLM from your CV only. A checker rejects any skill your CV doesn't contain, retries once, and otherwise falls back to an honest template. Works without an AI key too.
 - **Application pack and tracker (Phase 4).** One page per job with the tailored CV, a saved cover letter and ready answers to the questions most forms ask, each with a copy button. You submit on the job site yourself, then press "I've applied". A board tracks saved, applied, interview, offer and rejected jobs with notes, interview times and a full history. After 7 days without a reply you get a follow-up reminder with a draft e-mail, and a weekly summary shows your reply rate and which fields reply most.
+- **Interview prep and mock interviews (Phase 5).** For each job, a printable prep sheet lists the questions you're likely to hear, grouped by type, with the project or job from your CV that answers each one and an honest plan for skills you don't have yet. A mock interview asks six questions one at a time with a timer, scores each answer instantly (structure, a result, numbers, real evidence, the right skill) and gives the three most useful fixes. With AI on, the whole session gets one review at the end. History shows your score trend. Questions can be read aloud and answered by speaking, using the browser's built-in voice features, free.
 - **LinkedIn without scraping.** LinkedIn doesn't allow bots, so a link builder opens LinkedIn's own job search with remote, worldwide, level and "past 24 hours" filters already set.
 - **Accounts for everyone.** Sign up with e-mail confirmation, password or one-time-code sign-in, and password reset, with e-mails sent free through Brevo. Every user's saved jobs and profile are private.
 - **Polished UI.** Responsive from 360 px up, light and dark themes, keyboard focus states, reduced-motion support and streaming loading states.
@@ -117,7 +118,7 @@ To go live with Supabase, Vercel and the scheduled worker, follow **[docs/SETUP.
 
 ```bash
 cd services/worker && pytest -q        # 85 tests: eligibility, classification, parsers, store
-cd apps/web && npm test                # 81 tests: filters, match, tailoring, cover letters, tracker, answers
+cd apps/web && npm test                # 102 tests: filters, match, tailoring, cover letters, tracker, answers, interviews
 cd apps/web && npm run lint && npm run typecheck
 ```
 
@@ -132,7 +133,8 @@ The detailed checklist lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | 2 | Explainable match score from your profile and CV, missing skills, sort by best match | Done |
 | 3 | Tailored one-page CV (LaTeX look, true facts only), PDF and LaTeX downloads, fact-checked cover letter | Done |
 | 4 | Application pack and tracker: applied, interview, offer, rejected; follow-up reminders, weekly summary | Done |
-| 5 | Interview prep list per job and a mock interviewer with feedback | Next |
+| 5 | Interview prep sheet per job, mock interviews with scored feedback, practice history, browser voice | Done |
+| 6 | Live demo, monitoring, accessibility pass, LinkedIn post | Next |
 
 ## Data sources and fair use
 

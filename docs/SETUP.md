@@ -23,8 +23,9 @@ You will create:
    [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) and click **Run**.
    Then do the same with [`0002_multi_user.sql`](../supabase/migrations/0002_multi_user.sql) and
    [`0003_master_cv.sql`](../supabase/migrations/0003_master_cv.sql), then
-   [`0004_applications.sql`](../supabase/migrations/0004_applications.sql), in that order. Already set up with
-   0001–0003? Just run 0004.
+   [`0004_applications.sql`](../supabase/migrations/0004_applications.sql) and
+   [`0005_mock_interviews.sql`](../supabase/migrations/0005_mock_interviews.sql), in that order. Already set up?
+   Run only the ones you haven't run yet.
    Each should end with "Success. No rows returned".
 3. **Authentication → Sign In / Providers → Email:** keep **Enable Email provider** and **Confirm email** on,
    and keep **Allow new users to sign up** on. Set **Minimum password length** to 8. Save.

@@ -71,10 +71,15 @@ The full plan from setup to the last feature. Ticked items are built, tested and
 
 ## Phase 5: Interview preparation
 
-- [ ] Prep sheet per job: company summary, likely questions from the job description, which of your projects answers which question
-- [ ] Mock interview: questions one by one, scored answers with feedback
-- [ ] Practice history to see improvement
-- [ ] Optional: voice mock interview with ElevenLabs (free plan, about 15 minutes a month)
+- [x] Migration 0005: mock interview history, own-row RLS, size checks, at most 200 sessions per user (tested on Postgres 16)
+- [x] Prep sheet per job: skills to expect and to brush up, likely questions in six groups, which CV item answers each one, questions to ask them, printable
+- [x] General practice sheet for any software role, from the CV alone
+- [x] Mock interview: six questions one at a time, a timer, hints, instant scored feedback, resume after reload, questions rotate between rounds
+- [x] Results: score out of 100, scores by area, what to practise next; one AI review per session (fenced, quota-limited) when AI is set up
+- [x] Practice history with a score trend; delete sessions
+- [x] Voice, free: questions read aloud and answers by speaking, using the browser's own speech features
+- [ ] Optional later: ElevenLabs voices (needs an API key; the free plan is about 10 to 15 minutes a month)
+- [x] Tests: 21 unit tests, browser test (32 checks, 34 with the fake AI)
 
 ## Phase 6: Polish and launch
 
