@@ -304,20 +304,22 @@ export function scoreAnswer(question: Pick<Question, "category" | "skill" | "evi
   const text = answer.trim();
   const words = text ? text.split(/\s+/).length : 0;
   const strengths: string[] = [];
-  const improve: string[] = [];
+  // Advice is ranked, and only the three most useful points are shown, so feedback stays actionable.
+  const advice: [number, string][] = [];
+  const improve = { push: (text: string, rank = 9) => advice.push([rank, text]) };
   if (words === 0) return { score: 0, strengths, improve: ["You skipped this one. Try a short answer next time: even 3 sentences help."], source: "rules" };
 
   let score = 1;
-  if (words < 25) improve.push("Too short: aim for about 60 to 200 words, roughly one minute spoken.");
+  if (words < 25) improve.push("Too short: aim for about 60 to 200 words, roughly one minute spoken.", 1);
   else if (words < 60) {
     score += 1;
-    improve.push("Add one more detail: a specific example or a result.");
+    improve.push("Add one more detail: a specific example or a result.", 6);
   } else if (words <= 260) {
     score += 2;
     strengths.push("Good length for a spoken answer.");
   } else {
     score += 1;
-    improve.push("Quite long: cut to the main example so it fits in about two minutes.");
+    improve.push("Quite long: cut to the main example so it fits in about two minutes.", 4);
   }
 
   const storyQuestion = question.category === "behavioral" || question.category === "project" || question.category === "intro";
@@ -325,20 +327,20 @@ export function scoreAnswer(question: Pick<Question, "category" | "skill" | "evi
     score += 1.5;
     strengths.push("You say clearly what you did yourself.");
   } else {
-    improve.push('Say what you did personally ("I built…", "I decided…"), not only what the team did.');
+    improve.push('Say what you did personally ("I built…", "I decided…"), not only what the team did.', 6);
   }
   if (RESULT.test(text)) {
     score += 1.5;
     strengths.push("You end with a result.");
   } else {
-    improve.push(storyQuestion ? `Finish with the result. ${STAR_TIP}` : "Finish with what happened or what you'd check to know it worked.");
+    improve.push(storyQuestion ? `Finish with the result. ${STAR_TIP}` : "Finish with what happened or what you'd check to know it worked.", 5);
   }
 
   if (/\d/.test(text)) {
     score += 1;
     strengths.push("Numbers make it concrete.");
   } else if (storyQuestion) {
-    improve.push("Add a number if you have one: users, time saved, size, speed.");
+    improve.push("Add a number if you have one: users, time saved, size, speed.", 7);
   }
 
   const names = [...cv.projects.map((p) => p.name), ...cv.experience.map((e) => e.org || e.role)].filter((n) => n.length >= 3);
@@ -347,7 +349,7 @@ export function scoreAnswer(question: Pick<Question, "category" | "skill" | "evi
     score += 1.5;
     strengths.push(`You back it up with real work: ${named.slice(0, 2).join(", ")}.`);
   } else if (question.evidence.length) {
-    improve.push(`Use your own work as proof, for example ${question.evidence.slice(0, 2).join(" or ")}.`);
+    improve.push(`Use your own work as proof, for example ${question.evidence.slice(0, 2).join(" or ")}.`, 3);
   }
 
   const mentioned = findSkills(text);
@@ -356,21 +358,29 @@ export function scoreAnswer(question: Pick<Question, "category" | "skill" | "evi
     score += 1.5;
     strengths.push(question.skill ? `You talk about ${question.skill} directly.` : "You connect it to skills this job needs.");
   } else if (question.skill) {
-    improve.push(`Name ${question.skill} explicitly and explain how it works.`);
+    improve.push(`Name ${question.skill} explicitly and explain how it works.`, 2);
   }
 
   const fillers = text.match(FILLER)?.length ?? 0;
   if (fillers > 3) {
     score -= 0.5;
-    improve.push("Fewer filler words (basically, you know, um). A short pause sounds more confident.");
+    improve.push("Fewer filler words (basically, you know, um). A short pause sounds more confident.", 3);
   }
   const invented = question.category === "gap" ? [] : unsupportedSkills(text, cv);
   if (invented.length) {
     score -= 0.5;
-    improve.push(`You mentioned ${invented.join(", ")}, which isn't on your CV. Expect follow-up questions, or leave it out.`);
+    improve.push(`You mentioned ${invented.join(", ")}, which isn't on your CV. Expect follow-up questions, or leave it out.`, 1);
   }
 
-  return { score: Math.max(0, Math.min(10, Math.round(score * 2) / 2)), strengths, improve, source: "rules" };
+  return {
+    score: Math.max(0, Math.min(10, Math.round(score * 2) / 2)),
+    strengths,
+    improve: advice
+      .sort((x, y) => x[0] - y[0])
+      .slice(0, 3)
+      .map(([, text]) => text),
+    source: "rules",
+  };
 }
 
 export type MockItem = { question: Question; answer: string; seconds: number | null; feedback: Feedback | null };
