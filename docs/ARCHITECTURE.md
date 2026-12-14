@@ -49,6 +49,7 @@ Jobpilot-ai/
 | `ingest_runs` | worker | every signed-in user | per-source counts and errors |
 | `job_status` | the owner | the owner | `(user_id, job_id)`; saved, hidden or a tracker stage, plus applied date, follow-up date, interview time, notes, cover letter and form answers (all size-checked) |
 | `application_events` | trigger only | the owner | one row per stage change, for the timeline and weekly summary |
+| `mock_interviews` | the owner | the owner | questions, answers and feedback as JSON (size-capped), overall score; role and company copied in; 200 per user |
 | `profiles` | the owner | the owner | skills, fields, levels, CV text and the master CV (JSON, size-capped) |
 | `ai_usage` | `use_ai_quota()` only | the owner | AI requests per user per day |
 
@@ -104,8 +105,25 @@ job ──► /apply/[id] pack ──► user submits on the job site ──► 
   each answer that names a skill the CV lacks is swapped back to the template.
 - The worker no longer deletes old jobs directly: `prune_old_jobs()` keeps any job a user has saved or applied to.
 
+## Interview prep (Phase 5)
+
+```
+master CV + job ──► prepSheet() ──► /interview/[id]   (or /interview/general)
+                         │
+                         └─► pickMockQuestions(round) ──► mock_interviews row ──► /interview/session/[sid]
+                                                              │
+   each answer ──► scoreAnswer() rules: length, "I" actions, a result, numbers, CV evidence, the right skill,
+                   filler words, skills not on the CV ──► score / 10 and the top 3 fixes, saved at once
+                                                              │
+   "See my results" ──► one Groq review of all answers (answers fenced, parsed and clamped, quota-limited)
+                        or the rule scores when AI is off ──► summarizeMock(): score / 100, weakest area
+```
+
+- `lib/interview.ts` is pure and unit-tested; the question bank covers the skills JobPilot detects.
+- Voice uses the browser's `speechSynthesis` and `SpeechRecognition`, so it costs nothing and needs no key. The button
+  only appears where the browser supports it.
+
 ## Later phases
 
 - **Phase 2, match score:** embed the CV and each job description (free Gemini embeddings), store a score and
   missing skills per job, and sort by score.
-- **Phase 5, interview prep:** a question list per job and a mock interviewer that scores answers.
