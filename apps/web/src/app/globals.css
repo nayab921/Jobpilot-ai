@@ -232,4 +232,23 @@ body {
     transform: none !important;
     box-shadow: none !important;
   }
+  /* Interview prep sheet: plain black text on white, with page margins. */
+  .prep-print,
+  .prep-print * {
+    visibility: visible;
+    color: #000 !important;
+    background: transparent !important;
+  }
+  .prep-print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 14mm 16mm;
+  }
+  .prep-print .print-hide {
+    display: none !important;
+  }
+  .prep-print section {
+    break-inside: avoid-page;
+  }
 }
