@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { CalendarClock, CheckCircle2, KanbanSquare, Send } from "lucide-react";
+import { CalendarClock, CheckCircle2, KanbanSquare, MessageSquareText, Send } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -98,6 +98,12 @@ function Card(props: { app: Application; events: AppEvent[]; today: string; now:
 
       <StageSelect jobId={job.id} stage={app.status} title={`${job.title} at ${job.company}`} />
 
+      {app.status === "interview" ? (
+        <Link href={`/interview/${job.id}`}
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-green px-3 text-[13px] font-semibold text-white hover:bg-green-strong dark:text-paper">
+          <MessageSquareText size={14} /> Prepare for the interview
+        </Link>
+      ) : null}
       {app.status === "saved" ? (
         <Link href={`/apply/${job.id}`}
           className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-green px-3 text-[13px] font-semibold text-white hover:bg-green-strong dark:text-paper">
