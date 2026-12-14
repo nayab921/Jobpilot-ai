@@ -3,7 +3,8 @@ import "server-only";
 import { io } from "next/cache";
 
 import { isDemoMode } from "./config";
-import { demoAiUse, demoApps, demoEvents, demoJobs, demoMasterCv, demoProfile, demoStatus, usingSnapshot } from "./demo";
+import { demoAiUse, demoApps, demoEvents, demoJobs, demoMasterCv, demoMocks, demoProfile, demoStatus, usingSnapshot } from "./demo";
+import type { MockSession } from "./interview";
 import { parseMasterCv, type MasterCv } from "./cv-schema";
 import { matchesFilters } from "./filters";
 import { EMPTY_PROFILE, hasProfile, scoreJob, type Match, type Profile } from "./match";
@@ -266,4 +267,25 @@ export async function getEvents(jobId: string): Promise<AppEvent[]> {
     .eq("job_id", jobId)
     .order("at", { ascending: true });
   return (data ?? []) as AppEvent[];
+}
+
+const MOCK_COLUMNS = "id,job_id,role_title,company,items,overall,review,started_at,finished_at";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The user's practice sessions, newest first. */
+export async function getMockSessions(): Promise<MockSession[]> {
+  await io();
+  if (isDemoMode()) return [...demoMocks.values()].sort((a, b) => b.started_at.localeCompare(a.started_at));
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("mock_interviews").select(MOCK_COLUMNS).order("started_at", { ascending: false }).limit(200);
+  return (data ?? []) as MockSession[];
+}
+
+export async function getMockSession(id: string): Promise<MockSession | null> {
+  await io();
+  if (!UUID.test(id)) return null;
+  if (isDemoMode()) return demoMocks.get(id) ?? null;
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("mock_interviews").select(MOCK_COLUMNS).eq("id", id).maybeSingle();
+  return (data as MockSession | null) ?? null;
 }

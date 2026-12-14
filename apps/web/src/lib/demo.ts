@@ -7,6 +7,7 @@ import path from "node:path";
 import sample from "./demo-sample.json";
 import type { MasterCv } from "./cv-schema";
 import { EMPTY_PROFILE, type Profile } from "./match";
+import type { MockSession } from "./interview";
 import type { AppEvent, Application } from "./tracker";
 import type { Job, JobStatus } from "./types";
 
@@ -74,3 +75,7 @@ export function demoSetStatus(jobId: string, status: JobStatus | null): void {
   else demoStatus.delete(jobId);
   if (status && status !== from) demoEvents.push({ job_id: jobId, from_status: from, to_status: status, at: new Date().toISOString() });
 }
+
+// Demo mock interviews, in memory.
+const globalForMocks = globalThis as unknown as { __jobpilotMocks?: Map<string, MockSession> };
+export const demoMocks: Map<string, MockSession> = (globalForMocks.__jobpilotMocks ??= new Map());

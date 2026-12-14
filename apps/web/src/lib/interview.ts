@@ -440,3 +440,16 @@ export function parseReview(raw: string, items: MockItem[]): { feedback: (Feedba
   const summary = typeof (data as { summary?: unknown }).summary === "string" ? (data as { summary: string }).summary.trim().slice(0, 800) : "";
   return { feedback, summary };
 }
+
+/** A saved practice session. */
+export type MockSession = {
+  id: string;
+  job_id: string | null;
+  role_title: string;
+  company: string | null;
+  items: MockItem[];
+  overall: number | null;
+  review: string | null;
+  started_at: string;
+  finished_at: string | null;
+};
