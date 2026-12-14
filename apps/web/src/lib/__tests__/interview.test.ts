@@ -96,6 +96,7 @@ describe("scoreAnswer", () => {
     expect(f.score).toBeLessThanOrEqual(2);
     expect(f.improve.join(" ")).toMatch(/Too short/);
     expect(f.improve.join(" ")).toMatch(/DocuMind/);
+    expect(f.improve.length).toBeLessThanOrEqual(3);
   });
 
   it("checks that a technical answer names the skill", () => {
