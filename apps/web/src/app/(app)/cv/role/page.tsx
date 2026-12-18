@@ -29,7 +29,7 @@ export default function RoleCvPage() {
       <Link href="/cv" className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted hover:text-ink">
         <ArrowLeft size={15} /> Master CV
       </Link>
-      <h1 className="mt-3 font-display text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[36px]">Make a CV for a role</h1>
+      <h1 className="mt-3 font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.015em] sm:text-[27px]">Make a CV for a role</h1>
       <p className="mt-3 max-w-[70ch] text-[14.5px] text-ink-soft">
         Name the role. Your name, contact, education and experience stay exactly as they are; AI writes a summary for the
         role, picks your best projects for it, and suggests new projects you could build.

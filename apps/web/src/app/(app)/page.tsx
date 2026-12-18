@@ -61,7 +61,7 @@ function Headline({ result, filters }: { result: JobsResult; filters: Filters })
 
   return (
     <div>
-      <h1 className="max-w-[22ch] font-display text-[30px] leading-[1.08] font-semibold tracking-[-0.02em] text-balance sm:text-[38px]">
+      <h1 className="max-w-[22ch] font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.015em] text-balance sm:text-[28px]">
         {title}
       </h1>
       <p className="mt-3 max-w-[70ch] text-[14px] text-muted">{note}</p>

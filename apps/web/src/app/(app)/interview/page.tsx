@@ -75,7 +75,7 @@ async function Hub() {
   return (
     <div className="flex max-w-[900px] flex-col gap-10 px-5 py-8 sm:px-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-[30px] leading-tight font-semibold tracking-[-0.015em]">Interview prep</h1>
+        <h1 className="font-display text-[24px] sm:text-[27px] leading-tight font-semibold tracking-[-0.015em]">Interview prep</h1>
         <p className="max-w-[65ch] text-[15px] text-ink-soft">
           A prep sheet for each job with the questions you&apos;re likely to hear, and mock interviews that score your answers and tell
           you what to fix.

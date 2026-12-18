@@ -44,7 +44,7 @@ async function Pack({ params }: { params: Promise<{ id: string }> }) {
           <Link href={`/?job=${job.id}`} className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted hover:text-ink">
             <ArrowLeft size={15} /> Back to the job
           </Link>
-          <h1 className="mt-3 font-display text-[30px] leading-[1.1] font-semibold tracking-[-0.015em] text-balance">
+          <h1 className="mt-3 font-display text-[24px] sm:text-[27px] leading-[1.1] font-semibold tracking-[-0.015em] text-balance">
             Apply to {job.company}
           </h1>
           <p className="mt-1.5 text-[15px] text-ink-soft">Everything for this application in one place, in the order you need it.</p>
