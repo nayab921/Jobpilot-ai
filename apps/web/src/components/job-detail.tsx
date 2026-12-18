@@ -73,12 +73,18 @@ export async function JobDetail({ id, closeHref }: { id: string; closeHref: stri
       </header>
 
       <div className="flex flex-wrap items-start gap-2">
+        <Link
+          href={`/tailor/${job.id}`}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-green px-4 text-[14px] font-semibold text-white hover:bg-green-strong dark:text-paper"
+        >
+          <FileText size={15} aria-hidden="true" /> Tailor CV &amp; apply
+        </Link>
         {postingUrl ? (
           <a
             href={postingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-green px-4 text-[14px] font-semibold text-white hover:bg-green-strong dark:text-paper"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-line px-4 text-[14px] font-medium text-ink-soft hover:text-ink"
           >
             Open job on {sourceLabel(job.source)} <ExternalLink size={15} aria-hidden="true" />
           </a>

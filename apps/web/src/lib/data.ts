@@ -183,7 +183,8 @@ export async function getMasterCv(): Promise<MasterCv | null> {
   return parsed.ok ? parsed.cv : null;
 }
 
-export const AI_DAILY_LIMIT = Math.min(Math.max(Number(process.env.AI_DAILY_LIMIT) || 20, 1), 30);
+// Autopilot uses 2 requests per job, so the default leaves room for project ideas and mock interviews too.
+export const AI_DAILY_LIMIT = Math.min(Math.max(Number(process.env.AI_DAILY_LIMIT) || 60, 1), 60);
 
 /** Counts one AI request for the current user. False once today's limit is used up. */
 export async function takeAiQuota(): Promise<boolean> {

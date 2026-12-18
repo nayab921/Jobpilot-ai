@@ -110,7 +110,11 @@ export async function uploadCvPdf(form: FormData): Promise<UploadResult> {
   const imported = await cvFromText(text);
   if (!imported.ok) return imported;
 
-  const [existing, profile] = await Promise.all([getMasterCv(), getProfile()]);
+  // From the Profile page the upload replaces everything; from the editor, an existing CV waits for "Save".
+  const replace = form.get("replace") === "1";
+  const [current, profile] = await Promise.all([getMasterCv(), getProfile()]);
+  const existing = replace ? null : current;
+  if (replace && current) imported.cv.layout = { ...imported.cv.layout, template: current.layout.template };
   const learned = profileFromCv(imported.cv, profile, text);
   let saved = false;
   if (isDemoMode()) {
