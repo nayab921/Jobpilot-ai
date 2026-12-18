@@ -111,6 +111,12 @@ export function RoleCvBuilder({ master }: { master: MasterCv }) {
               ))}
             </section>
 
+            {!result.suggestions.length && result.source === "basic" ? (
+              <p className="rounded-lg bg-amber-wash px-3 py-2 text-[13.5px] text-amber">
+                New project ideas need AI, and it wasn&apos;t available just now (see the note above). Try “Build my CV” again later.
+              </p>
+            ) : null}
+
             {result.suggestions.length ? (
               <section aria-labelledby="ideas" className="flex flex-col gap-3">
                 <div>

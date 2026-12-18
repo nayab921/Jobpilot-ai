@@ -1,13 +1,15 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, Plus, Sparkles, X } from "lucide-react";
-import { useActionState, useState } from "react";
+import { Check, FileUp, Plus, X } from "lucide-react";
+import Link from "next/link";
+import { useActionState, useRef, useState, useTransition } from "react";
 
 import { saveProfile, type ProfileState } from "@/app/actions";
+import { uploadCvPdf } from "@/app/cv-actions";
 import { FIELD_LABELS, LEVEL_LABELS } from "@/lib/format";
 import type { Profile } from "@/lib/match";
-import { SKILL_NAMES, findSkills } from "@/lib/skills";
+import { SKILL_NAMES } from "@/lib/skills";
 import { FIELDS, LEVELS, type Field, type Level } from "@/lib/types";
 
 const INITIAL: ProfileState = { ok: false, error: null, savedAt: null };
@@ -35,17 +37,26 @@ export function ProfileForm({ profile }: { profile: Profile }) {
   const [skills, setSkills] = useState<string[]>(profile.skills);
   const [fields, setFields] = useState<Field[]>(profile.fields);
   const [levels, setLevels] = useState<Level[]>(profile.levels);
-  const [cv, setCv] = useState(profile.cv_text ?? "");
   const [custom, setCustom] = useState("");
-  const [found, setFound] = useState<string[] | null>(null);
+  const [upload, setUpload] = useState<{ ok: boolean; text: string } | null>(null);
+  const [uploading, startUpload] = useTransition();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  function readCv() {
-    const detected = findSkills(cv);
-    const added = detected.filter((s) => !skills.includes(s));
-    setSkills([...skills, ...added]);
-    setFound(added);
+  function uploadPdf(file: File | undefined) {
+    if (!file) return;
+    setUpload(null);
+    const form = new FormData();
+    form.set("file", file);
+    form.set("replace", "1");
+    startUpload(async () => {
+      const r = await uploadCvPdf(form);
+      if (fileRef.current) fileRef.current.value = "";
+      if (!r.ok) return setUpload({ ok: false, text: r.error });
+      // The server filled the profile, master CV and Autopilot's source; reload so every field shows it.
+      window.location.reload();
+    });
   }
 
   function addCustom() {
@@ -82,27 +93,21 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </label>
       </Section>
 
-      <Section title="Your CV" hint="Paste your CV as plain text. JobPilot can read your skills from it.">
-        <textarea
-          name="cv_text"
-          value={cv}
-          onChange={(e) => setCv(e.target.value.slice(0, 20000))}
-          rows={9}
-          placeholder="Paste the text of your CV here…"
-          className="rounded-lg border border-line bg-paper p-3 text-[14px] leading-relaxed placeholder:text-muted focus:border-green focus:outline-none"
-        />
+      <Section title="Your CV" hint="Upload your CV as a PDF. It fills your name, skills, Master CV and Autopilot in one go.">
+        <input type="hidden" name="cv_text" value={profile.cv_text ?? ""} />
+        <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="sr-only" id="profile-cv-pdf"
+          aria-label="Upload your CV as a PDF" onChange={(e) => uploadPdf(e.target.files?.[0])} />
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={readCv} disabled={!cv.trim()}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-green px-3.5 text-[14px] font-medium text-green-strong hover:bg-green-wash disabled:opacity-50">
-            <Sparkles size={16} /> Find skills in my CV
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-green px-4 text-[14px] font-semibold text-white hover:bg-green-strong disabled:opacity-60 dark:text-paper">
+            <FileUp size={16} /> {uploading ? "Reading your PDF…" : profile.cv_text ? "Upload a new CV PDF" : "Upload CV PDF"}
           </button>
-          <span className="text-[12.5px] text-muted">{cv.length.toLocaleString()} / 20,000 characters</span>
+          {profile.cv_text ? (
+            <span className="inline-flex items-center gap-1.5 text-[13px] text-green-strong"><Check size={15} /> CV on file</span>
+          ) : null}
+          <Link href="/cv" className="text-[13px] font-medium text-muted hover:text-ink">See it in Master CV</Link>
         </div>
-        {found ? (
-          <p role="status" className="text-[13.5px] text-ink-soft">
-            {found.length ? `Added ${found.length} skills: ${found.join(", ")}.` : "No new skills found. Your list already has them."}
-          </p>
-        ) : null}
+        {upload ? <p role={upload.ok ? "status" : "alert"} className={upload.ok ? "text-[13.5px] text-green-strong" : "text-[13.5px] text-rose"}>{upload.text}</p> : null}
       </Section>
 
       <Section title="Skills" hint="The match score compares these with the skills each job asks for.">
