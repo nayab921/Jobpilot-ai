@@ -4,17 +4,31 @@ import { Suspense } from "react";
 
 import { signOut } from "@/app/actions";
 import { Logo } from "@/components/logo";
-import { Nav } from "@/components/nav";
+import { MobileNav, Nav } from "@/components/nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isDemoMode } from "@/lib/config";
 import { getApplications, getCurrentEmail } from "@/lib/data";
 import { followUpDue, todayPk } from "@/lib/tracker";
 
-/** The sidebar, with the number of follow-ups due next to "Applications". */
-async function NavWithCounts() {
+async function followUpCount() {
   const { apps } = await getApplications();
   const today = todayPk();
-  return <Nav followUps={apps.filter((a) => followUpDue(a, today)).length} />;
+  return apps.filter((a) => followUpDue(a, today)).length;
+}
+
+/** The sidebar, with the number of follow-ups due next to "Applications". */
+async function NavWithCounts() {
+  return <Nav followUps={await followUpCount()} />;
+}
+
+/** The phone tab bar and its "More" sheet, which also holds the account and sign-out. */
+async function MobileNavWithCounts({ demo }: { demo: boolean }) {
+  const footer = demo ? (
+    <p className="text-[12.5px] leading-snug text-muted">Demo mode: no sign-in, data from a local file.</p>
+  ) : (
+    <Account />
+  );
+  return <MobileNav followUps={await followUpCount()} footer={footer} />;
 }
 
 async function Account() {
@@ -46,7 +60,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       >
         Skip to main content
       </a>
-      <aside className="flex shrink-0 flex-col gap-5 border-b border-line bg-surface px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:w-[248px] lg:border-r lg:border-b-0 lg:py-6">
+      <aside className="sticky top-0 z-30 flex shrink-0 flex-col gap-5 border-b border-line bg-surface/95 px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] backdrop-blur lg:bg-surface lg:pt-6 lg:backdrop-blur-none lg:h-dvh lg:w-[248px] lg:border-r lg:border-b-0 lg:py-6">
         <div className="flex items-center justify-between px-1 lg:px-2">
           <Link href="/" aria-label="JobPilot home">
             <Logo />
@@ -55,7 +69,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <ThemeToggle />
           </div>
         </div>
-        <Suspense fallback={<div className="h-10" />}>
+        <Suspense fallback={null}>
           <NavWithCounts />
         </Suspense>
         <div className="mt-auto hidden flex-col gap-3 border-t border-line px-1 pt-4 lg:flex">
@@ -71,7 +85,12 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <ThemeToggle />
         </div>
       </aside>
-      <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-[calc(64px+env(safe-area-inset-bottom))] focus:outline-none lg:pb-0 print:pb-0">
+        {children}
+      </main>
+      <Suspense fallback={null}>
+        <MobileNavWithCounts demo={demo} />
+      </Suspense>
     </div>
   );
 }
