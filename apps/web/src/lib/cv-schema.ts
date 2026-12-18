@@ -56,6 +56,27 @@ export const ExtraSchema = z.object({
   text: optionalText(300),
 });
 
+/** The sections of a CV. The order and headings come from the user's own CV, so a new CV keeps its format. */
+export const SECTION_KEYS = ["summary", "education", "skills", "projects", "experience", "extras"] as const;
+export type SectionKey = (typeof SECTION_KEYS)[number];
+export const DEFAULT_ORDER: SectionKey[] = [...SECTION_KEYS];
+
+/** Free looks for the CV page. "classic" is the LaTeX style JobPilot always used. */
+export const TEMPLATES = ["classic", "modern", "compact"] as const;
+export type CvTemplate = (typeof TEMPLATES)[number];
+
+const LayoutSchema = z
+  .object({
+    order: z.array(z.enum(SECTION_KEYS)).max(12).default(DEFAULT_ORDER),
+    titles: z.object(Object.fromEntries(SECTION_KEYS.map((k) => [k, optionalText(60)])) as Record<SectionKey, ReturnType<typeof optionalText>>).partial().default({}),
+    template: z.enum(TEMPLATES).catch("classic").default("classic"),
+  })
+  .transform((l) => ({
+    ...l,
+    // Every section appears exactly once, in the user's order first.
+    order: [...new Set([...l.order, ...DEFAULT_ORDER])] as SectionKey[],
+  }));
+
 export const MasterCvSchema = z.object({
   contact: ContactSchema,
   summary: optionalText(900),
@@ -65,6 +86,7 @@ export const MasterCvSchema = z.object({
   skills: z.array(SkillGroupSchema).max(8).default([]),
   extrasTitle: optionalText(60),
   extras: z.array(ExtraSchema).max(6).default([]),
+  layout: LayoutSchema.optional().transform((l) => l ?? { order: DEFAULT_ORDER, titles: {}, template: "classic" as CvTemplate }),
 });
 
 export type MasterCv = z.infer<typeof MasterCvSchema>;
@@ -80,6 +102,7 @@ export const EMPTY_MASTER_CV: MasterCv = {
   skills: [],
   extrasTitle: "Leadership & Communication",
   extras: [],
+  layout: { order: DEFAULT_ORDER, titles: {}, template: "classic" },
 };
 
 /** Validate unknown input (a form post, the database, an LLM reply). Returns the first problem in plain words. */

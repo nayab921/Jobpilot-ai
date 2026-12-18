@@ -34,4 +34,5 @@ export const SAMPLE_CV: MasterCv = {
   ],
   extrasTitle: "Leadership",
   extras: [{ title: "President, Literary Society", text: "Led a team of 20." }],
+  layout: { order: ["summary", "education", "skills", "projects", "experience", "extras"], titles: {}, template: "classic" },
 };

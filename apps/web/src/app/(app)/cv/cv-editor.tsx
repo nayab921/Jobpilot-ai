@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react";
 
 import { importMasterCvFromText, saveMasterCv, uploadCvPdf } from "@/app/cv-actions";
 import { CvDocument } from "@/components/cv-document";
+import { TemplatePicker } from "@/components/template-picker";
 import type { MasterCv } from "@/lib/cv-schema";
 
 const input =
@@ -169,6 +170,10 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
           </div>
           <p className="text-[13px] text-muted">Upload your CV once: AI fills every section here and your profile (name, skills) for you.</p>
         </div>
+
+        <Section title="Design" hint="Free templates. Your section order and headings stay as in your own CV.">
+          <TemplatePicker value={cv.layout.template} onChange={(t) => set("layout", { ...cv.layout, template: t })} />
+        </Section>
 
         <Section title="Contact" hint="Shown at the top of every CV.">
           <div className="grid gap-3 sm:grid-cols-2">

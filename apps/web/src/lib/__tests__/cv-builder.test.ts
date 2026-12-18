@@ -75,3 +75,25 @@ describe("Autopilot", () => {
     expect(isAwaitingApproval({ status: "applied", cover_letter: "Dear" })).toBe(false);
   });
 });
+
+describe("CV layout and templates", () => {
+  it("keeps the user's section order and headings, and adds missing sections at the end", async () => {
+    const { parseMasterCv } = await import("@/lib/cv-schema");
+    const r = parseMasterCv({ ...SAMPLE_CV, layout: { order: ["experience", "skills", "experience"], titles: { skills: "Tools I Use" }, template: "modern" } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.cv.layout.order.slice(0, 2)).toEqual(["experience", "skills"]);
+    expect(r.cv.layout.order).toHaveLength(6);
+    expect(r.cv.layout.titles.skills).toBe("Tools I Use");
+    expect(r.cv.layout.template).toBe("modern");
+  });
+  it("old CVs without a layout and unknown templates fall back to classic", async () => {
+    const { parseMasterCv } = await import("@/lib/cv-schema");
+    const old: Record<string, unknown> = { ...SAMPLE_CV };
+    delete old.layout;
+    const r = parseMasterCv(old);
+    expect(r.ok && r.cv.layout.template).toBe("classic");
+    const odd = parseMasterCv({ ...SAMPLE_CV, layout: { template: "fancy" } });
+    expect(odd.ok && odd.cv.layout.template).toBe("classic");
+  });
+});
