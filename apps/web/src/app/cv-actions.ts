@@ -8,6 +8,7 @@ import {
   applyRoleCv,
   baseRoleCv,
   profileFromCv,
+  repairImportedCv,
   roleCvPrompt,
   tidyPdfText,
   type RoleCvResult,
@@ -65,7 +66,7 @@ export async function importMasterCvFromText(): Promise<ImportResult> {
 async function cvFromText(text: string): Promise<ImportResult> {
   try {
     const raw = await groqChat({ system: IMPORT_SYSTEM, user: `<cv>\n${text.slice(0, 15000)}\n</cv>`, json: true, maxTokens: 3500, temperature: 0 });
-    const parsed = parseMasterCv(JSON.parse(raw));
+    const parsed = parseMasterCv(repairImportedCv(JSON.parse(raw)));
     if (!parsed.ok) return { ok: false, error: `The AI result didn't fit the CV format (${parsed.error}). Try again or fill it in by hand.` };
     return { ok: true, cv: parsed.cv };
   } catch (err) {
