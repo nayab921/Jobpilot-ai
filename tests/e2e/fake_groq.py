@@ -2,11 +2,12 @@
 Set MODE=always_bad to make every reply invent a skill.
 Application answers come back as JSON: "why_company" invents Kubernetes, the other two are honest.
 Mock interview reviews score every answer 7 (14 for the first, to test clamping) and add a summary.
-CV import returns cv_fixture.json; a role CV reply has an honest summary, a project order and two ideas."""
+CV import returns cv_fixture.json with its own section order and a "Work History" heading; a role CV reply has an honest summary, a project order and two ideas."""
 import json, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 CALLS = {"n": 0}
-FIXTURE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cv_fixture.json")).read()
+FIXTURE = json.dumps({**json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cv_fixture.json"))),
+    "layout": {"order": ["summary", "education", "experience", "projects", "skills", "extras"], "titles": {"experience": "Work History"}}})
 ROLE = json.dumps({
     "summary": "Software engineer who builds React and Python apps, ready for this role. (fake AI)",
     "projectOrder": ["DocuMind: Chat with your PDFs (RAG Application)", "Zarkhez: AI-Driven Irrigation Web Ecosystem"],
