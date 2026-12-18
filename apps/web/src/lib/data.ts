@@ -289,3 +289,38 @@ export async function getMockSession(id: string): Promise<MockSession | null> {
   const { data } = await supabase.from("mock_interviews").select(MOCK_COLUMNS).eq("id", id).maybeSingle();
   return (data as MockSession | null) ?? null;
 }
+
+export type GmailStatus = { configured: boolean; connected: boolean; email: string | null; lastSyncAt: string | null };
+
+/** Whether "Connect Gmail" is set up on this site, and whether this user has connected. */
+export async function getGmailStatus(): Promise<GmailStatus> {
+  await io();
+  const configured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.GMAIL_TOKEN_KEY);
+  if (isDemoMode() || !configured) return { configured: false, connected: false, email: null, lastSyncAt: null };
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("gmail_connections").select("email,last_sync_at").maybeSingle();
+  return { configured, connected: Boolean(data), email: data?.email ?? null, lastSyncAt: data?.last_sync_at ?? null };
+}
+
+export type JobReply = {
+  job_id: string;
+  thread_id: string;
+  sender: string;
+  subject: string;
+  snippet: string;
+  kind: "interview" | "rejection" | "offer" | "reply";
+  received_at: string;
+};
+
+/** Company replies found in Gmail, newest first, grouped by job. */
+export async function getReplies(): Promise<Map<string, JobReply[]>> {
+  await io();
+  if (isDemoMode()) return new Map();
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("job_replies")
+    .select("job_id,thread_id,sender,subject,snippet,kind,received_at")
+    .order("received_at", { ascending: false })
+    .limit(500);
+  return Map.groupBy((data ?? []) as JobReply[], (r) => r.job_id);
+}
