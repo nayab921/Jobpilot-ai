@@ -83,7 +83,8 @@ The full plan from setup to the last feature. Ticked items are built, tested and
 
 ## Phase 6: Polish and launch
 
-- [ ] Live demo link and fresh screenshots in the README
-- [ ] Error monitoring and uptime check (free tiers)
-- [ ] Accessibility pass (keyboard, screen reader, contrast)
-- [ ] LinkedIn post and CV entry
+- [x] Fresh screenshots in the README
+- [ ] Live demo link in the README (after the Vercel deploy)
+- [x] Error monitoring and uptime check (free tiers)
+- [x] Accessibility pass (keyboard, screen reader, contrast)
+- [x] LinkedIn post and CV entry (kept outside the repo)

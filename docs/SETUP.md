@@ -107,7 +107,24 @@ Supabase project from pausing for inactivity.
    - Redirect URLs: add `https://jobpilot-xyz.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback`
      for local testing)
 
-## 5. Create your account
+## 5. Free error monitoring and uptime check (optional, recommended)
+
+**Sentry (errors):**
+
+1. Create a free account at <https://sentry.io> (the Developer plan is free). Create a project, platform **Next.js**,
+   name `jobpilot`.
+2. Copy the **DSN** shown on the setup page (or **Project Settings → Client Keys (DSN)**).
+3. Vercel → your project → **Settings → Environment Variables**: add `NEXT_PUBLIC_SENTRY_DSN` = the DSN. Redeploy.
+4. Optional, for readable stack traces: in Sentry, **Settings → Auth Tokens → Create New Token**, then add
+   `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` (your organization slug) and `SENTRY_PROJECT` = `jobpilot` in Vercel.
+
+Only errors are sent, with no cookies, headers, query strings or user details.
+
+**Uptime check:** in this repository open **Settings → Secrets and variables → Actions → Variables → New repository
+variable**, name `SITE_URL`, value your Vercel link. The **Uptime check** workflow then opens the site every 30
+minutes, and GitHub e-mails you if it is down three times in a row.
+
+## 6. Create your account
 
 Open your Vercel link → **Create an account** → open the confirmation e-mail → click the link. You are signed
 in. Anyone else can sign up the same way; each person sees only their own saved jobs and profile.
