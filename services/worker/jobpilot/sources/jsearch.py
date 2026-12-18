@@ -40,7 +40,7 @@ class JSearch(Source):
 
     def __init__(self, max_age_days: int = 21, api_key: str | None = None) -> None:
         super().__init__(max_age_days)
-        self.api_key = api_key if api_key is not None else os.getenv("JSEARCH_API_KEY", "")
+        self.api_key = (api_key if api_key is not None else os.getenv("JSEARCH_API_KEY", "")).strip()
 
     @property
     def enabled(self) -> bool:
