@@ -16,7 +16,7 @@ async function LoadedForm() {
 export default function ProfilePage() {
   return (
     <div className="max-w-[960px] px-5 pt-8 sm:px-8">
-      <h1 className="font-display text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[36px]">
+      <h1 className="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.015em] sm:text-[27px]">
         Your profile
       </h1>
       <p className="mt-3 max-w-[64ch] text-[14.5px] text-ink-soft">

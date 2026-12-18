@@ -137,7 +137,7 @@ export function FilterBar({ filters, canSortByMatch }: { filters: Filters; canSo
       </div>
 
       {/* Fields are the filter used most, so they stay visible. */}
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Fields">
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap" role="group" aria-label="Fields">
         <Chip on={filters.fields.length === 0} onClick={() => apply({ fields: [] })}>
           All fields
         </Chip>

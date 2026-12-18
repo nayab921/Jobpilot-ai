@@ -73,7 +73,7 @@ async function Prep({ params }: { params: Promise<{ id: string }> }) {
           <ArrowLeft size={15} /> Interview prep
         </Link>
         <div>
-          <h1 className="font-display text-[30px] leading-[1.1] font-semibold tracking-[-0.015em] text-balance">{title}</h1>
+          <h1 className="font-display text-[24px] sm:text-[27px] leading-[1.1] font-semibold tracking-[-0.015em] text-balance">{title}</h1>
           <p className="mt-1.5 max-w-[65ch] text-[15px] text-ink-soft">
             {app?.interview_at
               ? `Your interview is on ${formatPk(app.interview_at)} (Pakistan time). `
