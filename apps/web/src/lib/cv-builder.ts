@@ -111,6 +111,11 @@ function headlineFrom(cv: MasterCv): string {
 
 export type ProjectSuggestion = Project & { why: string };
 
+/** A project idea as it goes into a CV: the user adds the link once it's on GitHub. */
+export function asIdea(p: Project): Project {
+  return { name: p.name, note: "", tech: p.tech, link: "", bullets: p.bullets };
+}
+
 export type RoleCvResult = {
   cv: MasterCv;
   changes: string[];
@@ -202,8 +207,16 @@ export function applyRoleCv(master: MasterCv, role: string, jobText: string, ai:
   return { cv, changes, suggestions, notes };
 }
 
-/** Puts chosen suggested projects at the top of the role CV (max 4 projects kept). */
-export function withSuggestions(cv: MasterCv, chosen: Project[]): MasterCv {
-  if (!chosen.length) return cv;
-  return { ...cv, projects: [...chosen, ...cv.projects].slice(0, 4) };
+/**
+ * The role CV's projects as the user chose them: ticked ideas first, then the ticked projects of their own.
+ * `keep` lists the names of their own projects to keep; without it the role CV's picks are kept (max 4 in all).
+ */
+export function withSuggestions(cv: MasterCv, chosen: Project[], keep?: string[], master?: MasterCv): MasterCv {
+  const ideas = chosen.map(asIdea);
+  if (!keep || !master) return { ...cv, projects: [...ideas, ...cv.projects].slice(0, 4) };
+  const fromRole = new Map(cv.projects.map((p) => [p.name, p]));
+  const own = [...cv.projects.map((p) => p.name), ...master.projects.map((p) => p.name).filter((n) => !fromRole.has(n))]
+    .filter((n) => keep.includes(n))
+    .map((n) => fromRole.get(n) ?? master.projects.find((p) => p.name === n)!);
+  return { ...cv, projects: [...ideas, ...own] };
 }

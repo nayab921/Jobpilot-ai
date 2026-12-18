@@ -6,11 +6,13 @@ import { cleanLetter, coverLetterPrompt, templateLetter } from "@/lib/cover-lett
 import {
   IMPORT_SYSTEM,
   applyRoleCv,
+  asIdea,
   baseRoleCv,
   profileFromCv,
   repairImportedCv,
   roleCvPrompt,
   tidyPdfText,
+  type ProjectSuggestion,
   type RoleCvResult,
 } from "@/lib/cv-builder";
 import { ProjectSchema, parseMasterCv, type MasterCv } from "@/lib/cv-schema";
@@ -152,13 +154,33 @@ export async function buildRoleCv(input: { role: string; jobText?: string }): Pr
   }
 }
 
-/** Adds chosen project ideas to the master CV (after the user has built them). */
+export type IdeasResult = { ok: true; ideas: ProjectSuggestion[] } | { ok: false; error: string };
+
+/** Project ideas that would make the CV stronger for one job. They are suggestions; nothing is saved. */
+export async function jobProjectIdeas(jobId: string): Promise<IdeasResult> {
+  const [job, master] = await Promise.all([getJob(String(jobId).slice(0, 64)), getMasterCv()]);
+  if (!job) return { ok: false, error: "This job is no longer available." };
+  if (!master) return { ok: false, error: "Add your master CV first." };
+  if (!aiConfigured()) return { ok: false, error: "Project ideas need AI, which isn't set up (GROQ_API_KEY)." };
+  if (!(await takeAiQuota())) return { ok: false, error: "You've used today's AI requests. Try again tomorrow." };
+  const jobText = [`Company: ${job.company}`, `Skills: ${job.skills.join(", ")}`, job.description ?? ""].join("\n");
+  try {
+    const raw = await groqChat({ ...roleCvPrompt(master, job.title, jobText), json: true, maxTokens: 1800 });
+    const { suggestions } = applyRoleCv(master, job.title, jobText, JSON.parse(raw));
+    if (!suggestions.length) return { ok: false, error: "The AI didn't suggest anything new. Try again." };
+    return { ok: true, ideas: suggestions };
+  } catch (err) {
+    return { ok: false, error: err instanceof AiError ? err.message : "Couldn't get ideas. Try again." };
+  }
+}
+
+/** Adds chosen project ideas to the master CV. */
 export async function addProjectsToMaster(projects: unknown): Promise<SaveCvResult> {
   const master = await getMasterCv();
   if (!master) return { ok: false, error: "Add your master CV first." };
   const list = (Array.isArray(projects) ? projects : []).slice(0, 3).map((p) => ProjectSchema.safeParse(p));
   if (!list.length || list.some((r) => !r.success)) return { ok: false, error: "Those projects aren't valid." };
-  const fresh = list.map((r) => r.data!).filter((p) => !master.projects.some((m) => m.name.toLowerCase() === p.name.toLowerCase()));
+  const fresh = list.map((r) => asIdea(r.data!)).filter((p) => !master.projects.some((m) => m.name.toLowerCase() === p.name.toLowerCase()));
   if (master.projects.length + fresh.length > 10) return { ok: false, error: "Your master CV already has 10 projects. Remove an old one first." };
   return saveMasterCv(JSON.stringify({ ...master, projects: [...fresh, ...master.projects] }));
 }
