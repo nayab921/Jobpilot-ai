@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react";
 
 import { importMasterCvFromText, saveMasterCv, uploadCvPdf } from "@/app/cv-actions";
 import { CvDocument } from "@/components/cv-document";
+import { CvFrame } from "@/components/cv-frame";
 import { TemplatePicker } from "@/components/template-picker";
 import type { MasterCv } from "@/lib/cv-schema";
 
@@ -148,7 +149,7 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
   }
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
       <div className="min-w-0">
         <div className="flex flex-col gap-3 border-b border-line pb-6">
           <div className="flex flex-wrap items-center gap-3">
@@ -170,6 +171,19 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
           </div>
           <p className="text-[13px] text-muted">Upload your CV once: AI fills every section here and your profile (name, skills) for you.</p>
         </div>
+
+        <details className="group mt-6 rounded-xl border border-line bg-surface xl:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[14px] font-semibold">
+            Preview my CV
+            <span className="text-[13px] font-normal text-muted group-open:hidden">Show</span>
+            <span className="hidden text-[13px] font-normal text-muted group-open:inline">Hide</span>
+          </summary>
+          <div className="px-4 pb-4">
+            <CvFrame max={0.68}>
+              <CvDocument cv={cv} />
+            </CvFrame>
+          </div>
+        </details>
 
         <Section title="Design" hint="Free templates. Your section order and headings stay as in your own CV.">
           <TemplatePicker value={cv.layout.template} onChange={(t) => set("layout", { ...cv.layout, template: t })} />
@@ -265,7 +279,7 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
           ))}
         </Section>
 
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-4 border-t border-line bg-paper/95 py-4 backdrop-blur">
+        <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] lg:bottom-0 z-10 flex flex-wrap items-center gap-4 border-t border-line bg-paper/95 py-4 backdrop-blur">
           <button type="button" onClick={save} disabled={saving}
             className="h-11 rounded-lg bg-green px-6 text-[15px] font-semibold text-white hover:bg-green-strong disabled:opacity-60 dark:text-paper">
             {saving ? "Saving…" : "Save master CV"}
@@ -283,11 +297,9 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
       <aside className="hidden xl:block" aria-label="Preview">
         <div className="sticky top-6">
           <p className="mb-2 text-[13px] font-medium text-muted">Preview</p>
-          <div className="h-[calc(297mm*0.68)] w-[calc(210mm*0.68)] overflow-hidden rounded-md shadow-[0_1px_2px_rgba(0,0,0,.08),0_8px_28px_rgba(19,32,27,.10)]">
-            <div className="origin-top-left scale-[0.68]">
-              <CvDocument cv={cv} />
-            </div>
-          </div>
+          <CvFrame max={0.68}>
+            <CvDocument cv={cv} />
+          </CvFrame>
         </div>
       </aside>
     </div>

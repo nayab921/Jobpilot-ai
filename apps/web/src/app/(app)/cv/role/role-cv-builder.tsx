@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 
 import { addProjectsToMaster, buildRoleCv, type RoleCvResponse } from "@/app/cv-actions";
 import { CvDocument } from "@/components/cv-document";
+import { CvFrame } from "@/components/cv-frame";
 import { TemplatePicker } from "@/components/template-picker";
 import { withSuggestions } from "@/lib/cv-builder";
 import type { CvTemplate, MasterCv } from "@/lib/cv-schema";
@@ -53,7 +54,7 @@ export function RoleCvBuilder({ master }: { master: MasterCv }) {
   }
 
   return (
-    <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_auto]">
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex max-w-[640px] min-w-0 flex-col gap-6 print:hidden">
         <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); build(); }}>
           <label className="flex flex-col gap-1">
@@ -150,11 +151,9 @@ export function RoleCvBuilder({ master }: { master: MasterCv }) {
       </div>
 
       <div className="print:block">
-        <div className="h-[calc(297mm*0.5)] w-[calc(210mm*0.5)] overflow-hidden rounded-md shadow-[0_1px_2px_rgba(0,0,0,.08),0_8px_28px_rgba(19,32,27,.10)] sm:h-[calc(297mm*0.72)] sm:w-[calc(210mm*0.72)] print:h-auto print:w-auto print:overflow-visible print:shadow-none">
-          <div className="cv-print origin-top-left scale-[0.5] sm:scale-[0.72]">
-            <CvDocument cv={cv} template={template} />
-          </div>
-        </div>
+        <CvFrame max={0.72} print>
+          <CvDocument cv={cv} template={template} />
+        </CvFrame>
       </div>
     </div>
   );

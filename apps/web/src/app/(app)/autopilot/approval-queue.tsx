@@ -71,7 +71,7 @@ function QueueCard({ item }: { item: QueueItem }) {
   return (
     <li className="rounded-xl border border-line bg-surface p-4">
       <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_16rem]">
           <p className="text-[15.5px] font-semibold">{item.title}</p>
           <p className="text-[13.5px] text-ink-soft">
             {item.company} · {item.source}
@@ -79,9 +79,9 @@ function QueueCard({ item }: { item: QueueItem }) {
           </p>
           {item.matched.length ? <p className="mt-0.5 text-[12.5px] text-muted">Your skills it wants: {item.matched.join(", ")}</p> : null}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full gap-2 sm:w-auto">
           <button type="button" onClick={approve} disabled={pending}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-green px-4 text-[14px] font-semibold text-white hover:bg-green-strong disabled:opacity-60 dark:text-paper">
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg sm:flex-none bg-green px-4 text-[14px] font-semibold text-white hover:bg-green-strong disabled:opacity-60 dark:text-paper">
             <Check size={16} /> Approve &amp; apply {item.url ? <ExternalLink size={14} /> : null}
           </button>
           <button type="button" onClick={skip} disabled={pending} className={button}><X size={16} /> Skip</button>
