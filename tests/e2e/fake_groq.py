@@ -1,10 +1,20 @@
 """Fake Groq: first cover-letter reply invents Kubernetes (to test the fact check), later replies are honest.
 Set MODE=always_bad to make every reply invent a skill.
 Application answers come back as JSON: "why_company" invents Kubernetes, the other two are honest.
-Mock interview reviews score every answer 7 (14 for the first, to test clamping) and add a summary."""
+Mock interview reviews score every answer 7 (14 for the first, to test clamping) and add a summary.
+CV import returns cv_fixture.json; a role CV reply has an honest summary, a project order and two ideas."""
 import json, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 CALLS = {"n": 0}
+FIXTURE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cv_fixture.json")).read()
+ROLE = json.dumps({
+    "summary": "Software engineer who builds React and Python apps, ready for this role. (fake AI)",
+    "projectOrder": ["DocuMind: Chat with your PDFs (RAG Application)", "Zarkhez: AI-Driven Irrigation Web Ecosystem"],
+    "suggestions": [
+        {"name": "Realtime Chat App", "tech": ["Next.js", "WebSockets"], "bullets": ["Live chat with rooms."], "why": "Shows realtime frontend work."},
+        {"name": "Design System", "tech": ["React", "Storybook"], "bullets": ["Reusable UI kit."], "why": "Frontend roles value this."},
+    ],
+})
 BAD = "Dear Hiring Team,\n\nI have three years of Kubernetes experience and love React.\n\nKind regards,\nSara Example"
 GOOD = ("Dear Hiring Team,\n\nI'm applying for this role. I built DocuMind, a RAG app with FastAPI and Python, and "
         "cut its memory from 679 MB to 152 MB.\n\nI also built the Zarkhez dashboard with React and Tailwind.\n\n"
@@ -22,7 +32,11 @@ class H(BaseHTTPRequestHandler):
         CALLS["n"] += 1
         system = body["messages"][0]["content"]
         bad = os.environ.get("MODE") == "always_bad" or "Do NOT mention" not in system
-        if "interview coach" in system:
+        if "turn the text of a CV into JSON" in system:
+            text = FIXTURE
+        elif "shape their CV for one target role" in system:
+            text = ROLE
+        elif "interview coach" in system:
             n = body["messages"][1]["content"].count("<answer>")
             items = [{"score": 14 if i == 0 else 7, "strengths": ["Clear and direct. (fake AI)"], "improve": ["Add a result."]} for i in range(n)]
             text = json.dumps({"items": items, "summary": "Solid practice round. (fake AI review)"})
