@@ -119,3 +119,15 @@ describe("repairing an imported CV", () => {
     expect(r.cv.layout.order[0]).toBe("projects");
   });
 });
+
+describe("choosing projects for a role CV", () => {
+  it("adds ideas without any label and lets the user drop or bring back their own projects", async () => {
+    const { asIdea } = await import("@/lib/cv-builder");
+    expect(asIdea({ name: "Chat App", note: "x", tech: [], link: "https://x.dev", bullets: [] }).note).toBe("");
+    const role = baseRoleCv(SAMPLE_CV, "AI Engineer");
+    const names = SAMPLE_CV.projects.map((p) => p.name);
+    const cv = withSuggestions(role.cv, [{ name: "Chat App", note: "", tech: [], link: "", bullets: [] }], [names[4], names[1]], SAMPLE_CV);
+    expect(cv.projects.map((p) => p.name)).toEqual(["Chat App", ...role.cv.projects.map((p) => p.name).filter((n) => n === names[1]), names[4]]);
+    expect(cv.projects[0].note).toBe("");
+  });
+});
