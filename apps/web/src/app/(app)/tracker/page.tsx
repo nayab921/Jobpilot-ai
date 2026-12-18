@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { CompanyLogo } from "@/components/company-logo";
-import { getApplications, getProfile, getMasterCv } from "@/lib/data";
+import { getApplications, getGmailStatus, getMasterCv, getProfile, getReplies, type JobReply } from "@/lib/data";
 import { FIELD_LABELS } from "@/lib/format";
 import {
   STAGES,
@@ -22,7 +22,9 @@ import {
   type Stage,
 } from "@/lib/tracker";
 
+import { GmailBar } from "./gmail-bar";
 import { DetailsForm, FollowUpActions, StageSelect } from "./tracker-tools";
+import { REPLY_LABELS } from "@/lib/replies";
 
 export const metadata: Metadata = { title: "Applications" };
 
@@ -53,7 +55,22 @@ const STAGE_PILL: Record<Stage, string> = {
   rejected: "bg-rose-wash text-rose",
 };
 
-function NextStep({ app, today, now }: { app: Application; today: string; now: Date }) {
+const REPLY_TONE: Record<JobReply["kind"], string> = {
+  interview: "bg-green-wash text-green-strong",
+  offer: "bg-green text-white dark:text-paper",
+  rejection: "bg-rose-wash text-rose",
+  reply: "bg-sky-wash text-sky",
+};
+
+function NextStep({ app, today, now, reply }: { app: Application; today: string; now: Date; reply?: JobReply }) {
+  if (reply) {
+    return (
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        <span className={clsx("shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-semibold", REPLY_TONE[reply.kind])}>{REPLY_LABELS[reply.kind]}</span>
+        <span className="truncate text-muted">{formatPk(reply.received_at, false)}</span>
+      </span>
+    );
+  }
   const upcoming = app.interview_at && new Date(app.interview_at).getTime() > now.getTime();
   if (upcoming) {
     return (
@@ -73,8 +90,8 @@ function NextStep({ app, today, now }: { app: Application; today: string; now: D
   return <span className="text-muted">—</span>;
 }
 
-function Row(props: { app: Application; events: AppEvent[]; today: string; now: Date; highlight: boolean }) {
-  const { app, events, today, now, highlight } = props;
+function Row(props: { app: Application; events: AppEvent[]; replies: JobReply[]; today: string; now: Date; highlight: boolean }) {
+  const { app, events, replies, today, now, highlight } = props;
   const { job } = app;
   const sinceApplied = daysSince(app.applied_at, now);
 
@@ -94,7 +111,7 @@ function Row(props: { app: Application; events: AppEvent[]; today: string; now: 
         <p className="hidden text-[12.5px] text-muted tabular-nums md:block">
           {sinceApplied === null ? "—" : sinceApplied === 0 ? "Today" : `${plural(sinceApplied, "day")} ago`}
         </p>
-        <p className="col-span-2 truncate text-[12.5px] md:col-span-1"><NextStep app={app} today={today} now={now} /></p>
+        <p className="col-span-2 truncate text-[12.5px] md:col-span-1"><NextStep app={app} today={today} now={now} reply={replies[0]} /></p>
         <div className="col-span-2 flex items-center gap-2 md:col-span-1 md:justify-end">
           {app.status === "interview" ? (
             <Link href={`/interview/${job.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-green px-3 text-[12.5px] font-semibold text-white hover:bg-green-strong dark:text-paper">
@@ -111,7 +128,26 @@ function Row(props: { app: Application; events: AppEvent[]; today: string; now: 
         </div>
       </div>
       <details className="group px-4 pb-3">
-        <summary className="w-fit cursor-pointer text-[12px] font-medium text-muted hover:text-ink">Notes, dates and history</summary>
+        <summary className="w-fit cursor-pointer text-[12px] font-medium text-muted hover:text-ink">
+          {replies.length ? `${replies.length} repl${replies.length === 1 ? "y" : "ies"}, notes and history` : "Notes, dates and history"}
+        </summary>
+        {replies.length ? (
+          <ul className="mt-3 flex flex-col gap-2">
+            {replies.map((r) => (
+              <li key={`${r.thread_id}-${r.received_at}`} className="rounded-lg border border-line bg-paper px-3 py-2.5 text-[13px]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={clsx("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", REPLY_TONE[r.kind])}>{REPLY_LABELS[r.kind]}</span>
+                  <span className="font-medium">{r.subject}</span>
+                  <span className="text-muted">{formatPk(r.received_at)}</span>
+                  <a href={`https://mail.google.com/mail/u/0/#all/${encodeURIComponent(r.thread_id)}`} target="_blank" rel="noopener noreferrer"
+                    className="ml-auto text-[12.5px] font-medium text-green-strong">Open in Gmail</a>
+                </div>
+                <p className="mt-1 text-[12.5px] text-muted">{r.sender}</p>
+                <p className="mt-1 text-ink-soft">{r.snippet}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div className="mt-3 grid gap-5 md:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
           <DetailsForm
             jobId={job.id}
@@ -131,7 +167,10 @@ async function Tracker({ searchParams }: { searchParams: Promise<Record<string, 
   const params = await searchParams;
   const justApplied = typeof params.applied === "string" ? params.applied : null;
   const tab: Stage | "all" = STAGES.includes(params.stage as Stage) ? (params.stage as Stage) : "all";
-  const [{ apps, events }, profile, cv] = await Promise.all([getApplications(), getProfile(), getMasterCv()]);
+  const [{ apps, events }, profile, cv, gmail, replies] = await Promise.all([
+    getApplications(), getProfile(), getMasterCv(), getGmailStatus(), getReplies(),
+  ]);
+  const gmailNotice = typeof params.gmail === "string" ? params.gmail : null;
   const now = new Date();
   const today = todayPk(now);
   const summary = weeklySummary(apps, events, now);
@@ -173,6 +212,8 @@ async function Tracker({ searchParams }: { searchParams: Promise<Record<string, 
             </span>
           </p>
         ) : null}
+
+        {gmail.configured ? <GmailBar connected={gmail.connected} email={gmail.email} lastSyncAt={gmail.lastSyncAt} notice={gmailNotice} /> : null}
 
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Your last 7 days">
           {[
@@ -254,7 +295,7 @@ async function Tracker({ searchParams }: { searchParams: Promise<Record<string, 
             </div>
             <ul>
               {shown.map((app) => (
-                <Row key={app.job.id} app={app} events={eventsByJob.get(app.job.id) ?? []} today={today} now={now}
+                <Row key={app.job.id} app={app} events={eventsByJob.get(app.job.id) ?? []} replies={replies.get(app.job.id) ?? []} today={today} now={now}
                   highlight={app.job.id === justApplied} />
               ))}
             </ul>
