@@ -17,7 +17,7 @@ from jobpilot.models import RawJob
 from jobpilot.sources.base import Source, get_with_retry
 from jobpilot.text import html_to_text, parse_datetime, to_float
 
-API = "https://jsearch.p.rapidapi.com/search"
+API = "https://jsearch.p.rapidapi.com/search-v2"
 HOST = "jsearch.p.rapidapi.com"
 
 # (query, country code for Google for Jobs). "pk" finds remote roles that list Pakistan.
@@ -59,10 +59,11 @@ class JSearch(Source):
                 "page": 1,
                 "num_pages": 1,
                 "date_posted": date_posted,
+                "work_from_home": "true",
                 "remote_jobs_only": "true",
             }
             data = get_with_retry(client, API, params=params, headers=headers).json()
-            for item in data.get("data") or []:
+            for item in _items(data):
                 job = self._parse(item)
                 if job:
                     jobs.setdefault(job.source_id, job)
@@ -99,3 +100,11 @@ class JSearch(Source):
             salary_currency="USD" if to_float(item.get("job_min_salary")) else None,
             salary_period=(item.get("job_salary_period") or "").lower() or None,
         )
+
+
+def _items(data: dict) -> list[dict]:
+    """search-v2 may wrap results as {"data": [...]} or {"data": {"jobs": [...]}}."""
+    payload = data.get("data")
+    if isinstance(payload, dict):
+        payload = payload.get("jobs") or payload.get("data")
+    return [item for item in payload or [] if isinstance(item, dict)]

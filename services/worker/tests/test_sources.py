@@ -149,3 +149,12 @@ def test_new_secret_keys_are_sent_only_as_apikey():
     store = SupabaseStore("https://db.example.co", "sb_secret_abc")
     assert store.headers["apikey"] == "sb_secret_abc"
     assert "Authorization" not in store.headers
+
+
+def test_jsearch_reads_results_wrapped_in_a_jobs_list():
+    from jobpilot.sources.jsearch import _items
+
+    job = {"job_id": "x1", "job_title": "Dev"}
+    assert _items({"data": [job]}) == [job]
+    assert _items({"data": {"jobs": [job]}}) == [job]
+    assert _items({"status": "OK"}) == []
