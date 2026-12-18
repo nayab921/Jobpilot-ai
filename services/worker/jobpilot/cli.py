@@ -69,8 +69,9 @@ def main(argv: list[str] | None = None) -> int:
 
     from jobpilot.store import SupabaseStore
 
-    key = os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
-    store = SupabaseStore(os.getenv("SUPABASE_URL", ""), key)
+    # Secrets pasted into GitHub often carry a trailing newline or space, which breaks HTTP headers.
+    key = (os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")).strip()
+    store = SupabaseStore(os.getenv("SUPABASE_URL", "").strip().rstrip("/"), key)
     written = store.upsert_jobs(jobs, seen_at=report.started_at)
     store.retire_old_jobs(report.started_at)
     store.record_run(report)
