@@ -151,3 +151,13 @@ in. Anyone else can sign up the same way; each person sees only their own saved 
 Leave the Supabase variables empty and the website runs in demo mode: no sign-in, and jobs come
 from `data/jobs.snapshot.json`, written by `python -m jobpilot run --dry-run --out ../../data/jobs.snapshot.json`
 in `services/worker`. Without that file it shows six fictional sample jobs.
+
+## Company replies from Gmail (optional)
+
+1. Supabase → SQL Editor: run `supabase/migrations/0006_gmail_replies.sql`.
+2. [Google Cloud Console](https://console.cloud.google.com/): create a project, then **APIs & Services → Library → Gmail API → Enable**.
+3. **OAuth consent screen**: User type *External*, app name *JobPilot*, your e-mail. Add the scope `.../auth/gmail.readonly`. Under **Test users**, add every Gmail address that will connect.
+4. **Credentials → Create credentials → OAuth client ID → Web application**. Authorised redirect URI: `https://YOUR-SITE/api/gmail/callback`.
+5. Vercel → Settings → Environment Variables: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GMAIL_TOKEN_KEY` (any long random string, e.g. `openssl rand -base64 32`). Redeploy.
+
+While the Google app is in *Testing*, Google ends each connection after 7 days; the Applications page then shows "Connect Gmail again". Making it permanent needs Google's verification of the Gmail scope.
