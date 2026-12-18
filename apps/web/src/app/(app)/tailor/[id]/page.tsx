@@ -65,7 +65,7 @@ async function Tailored({ params }: { params: Promise<{ id: string }> }) {
           <Link href={`/?job=${job.id}`} className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-muted hover:text-ink">
             <ArrowLeft size={15} /> Back to the job
           </Link>
-          <h1 className="mt-3 font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.015em] text-balance">
+          <h1 className="mt-3 font-display text-[24px] sm:text-[27px] leading-[1.15] font-semibold tracking-[-0.015em] text-balance">
             Your CV for {job.title}
           </h1>
           <p className="mt-1 text-[15px] text-ink-soft">{job.company}</p>

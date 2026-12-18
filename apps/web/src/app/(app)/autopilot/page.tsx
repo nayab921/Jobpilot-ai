@@ -38,7 +38,7 @@ async function Queue() {
 export default function AutopilotPage() {
   return (
     <div className="px-5 py-8 sm:px-8">
-      <h1 className="font-display text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[36px]">Autopilot</h1>
+      <h1 className="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.015em] sm:text-[27px]">Autopilot</h1>
       <p className="mt-3 max-w-[72ch] text-[14.5px] text-ink-soft">
         JobPilot picks your best new matches and prepares each application by itself: a CV tailored to the job, a cover
         letter and answers to the usual form questions, all checked against your CV. You only approve. Approving opens the
