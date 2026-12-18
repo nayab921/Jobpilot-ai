@@ -1,27 +1,39 @@
-import type { MasterCv } from "@/lib/cv-schema";
+import type { ReactNode } from "react";
+
+import { DEFAULT_ORDER, type CvTemplate, type MasterCv, type SectionKey } from "@/lib/cv-schema";
 import { safeUrl } from "@/lib/format";
 
-/** The CV as an A4 page in the LaTeX style. All text is rendered as text (React escapes it). */
-export function CvDocument({ cv, className = "" }: { cv: MasterCv; className?: string }) {
+const DEFAULT_TITLES: Record<SectionKey, string> = {
+  summary: "Professional Summary",
+  education: "Education",
+  skills: "Technical Skills",
+  projects: "Projects",
+  experience: "Experience",
+  extras: "Activities",
+};
+
+/**
+ * The CV as an A4 page. Sections follow the order and headings of the user's own CV (learned when it was
+ * uploaded), and one of three looks. All text is rendered as text (React escapes it).
+ */
+export function CvDocument({ cv, template, className = "" }: { cv: MasterCv; template?: CvTemplate; className?: string }) {
   const c = cv.contact;
   const contact = [c.location, c.phone, c.email].filter(Boolean);
-  return (
-    <article className={`cv-paper ${className}`} aria-label={`CV of ${c.name || "the candidate"}`}>
-      <h1>{(c.name || "Your name").toUpperCase()}</h1>
-      <p className="cv-contact">
-        {[...contact, ...c.links.map((l) => l.label || l.url)].join("  |  ")}
-      </p>
+  const layout = cv.layout ?? { order: DEFAULT_ORDER, titles: {}, template: "classic" as CvTemplate };
+  const look = template ?? layout.template ?? "classic";
+  const title = (key: SectionKey) =>
+    (layout.titles[key] || (key === "extras" ? cv.extrasTitle : "") || DEFAULT_TITLES[key]);
 
-      {cv.summary ? (
-        <section>
-          <h2>PROFESSIONAL SUMMARY</h2>
+  const sections: Record<SectionKey, ReactNode> = {
+    summary: cv.summary ? (
+        <section key="summary">
+          <h2>{title("summary")}</h2>
           <p>{cv.summary}</p>
         </section>
-      ) : null}
-
-      {cv.education.length ? (
-        <section>
-          <h2>EDUCATION</h2>
+      ) : null,
+    education: cv.education.length ? (
+        <section key="education">
+          <h2>{title("education")}</h2>
           {cv.education.map((e, i) => (
             <div key={i} className="cv-item">
               <div className="cv-row">
@@ -38,11 +50,10 @@ export function CvDocument({ cv, className = "" }: { cv: MasterCv; className?: s
             </div>
           ))}
         </section>
-      ) : null}
-
-      {cv.skills.length ? (
-        <section>
-          <h2>TECHNICAL SKILLS</h2>
+      ) : null,
+    skills: cv.skills.length ? (
+        <section key="skills">
+          <h2>{title("skills")}</h2>
           <ul className="cv-plain">
             {cv.skills.map((g, i) => (
               <li key={i}>
@@ -51,11 +62,10 @@ export function CvDocument({ cv, className = "" }: { cv: MasterCv; className?: s
             ))}
           </ul>
         </section>
-      ) : null}
-
-      {cv.projects.length ? (
-        <section>
-          <h2>PROJECTS</h2>
+      ) : null,
+    projects: cv.projects.length ? (
+        <section key="projects">
+          <h2>{title("projects")}</h2>
           {cv.projects.map((p, i) => {
             const link = safeUrl(p.link);
             return (
@@ -79,11 +89,10 @@ export function CvDocument({ cv, className = "" }: { cv: MasterCv; className?: s
             );
           })}
         </section>
-      ) : null}
-
-      {cv.experience.length ? (
-        <section>
-          <h2>EXPERIENCE</h2>
+      ) : null,
+    experience: cv.experience.length ? (
+        <section key="experience">
+          <h2>{title("experience")}</h2>
           {cv.experience.map((x, i) => (
             <div key={i} className="cv-item">
               <div className="cv-row">
@@ -104,11 +113,10 @@ export function CvDocument({ cv, className = "" }: { cv: MasterCv; className?: s
             </div>
           ))}
         </section>
-      ) : null}
-
-      {cv.extras.length ? (
-        <section>
-          <h2>{(cv.extrasTitle || "Activities").toUpperCase()}</h2>
+      ) : null,
+    extras: cv.extras.length ? (
+        <section key="extras">
+          <h2>{title("extras")}</h2>
           <ul>
             {cv.extras.map((x, i) => (
               <li key={i}>
@@ -118,7 +126,16 @@ export function CvDocument({ cv, className = "" }: { cv: MasterCv; className?: s
             ))}
           </ul>
         </section>
-      ) : null}
+      ) : null,
+  };
+
+  return (
+    <article className={`cv-paper cv-${look} ${className}`} aria-label={`CV of ${c.name || "the candidate"}`}>
+      <h1>{c.name || "Your name"}</h1>
+      <p className="cv-contact">
+        {[...contact, ...c.links.map((l) => l.label || l.url)].join("  |  ")}
+      </p>
+      {layout.order.map((key) => sections[key])}
     </article>
   );
 }
