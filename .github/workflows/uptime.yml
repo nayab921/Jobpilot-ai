@@ -1,8 +1,8 @@
 name: Uptime check
 
 # Free uptime monitor: opens the live site every 30 minutes. If it is down three times in a row,
-# the run fails and GitHub e-mails you. Set the repository variable SITE_URL
-# (Settings -> Secrets and variables -> Actions -> Variables) to your Vercel link to turn it on.
+# the run fails and GitHub e-mails you. It checks the live demo; to check another address, set the
+# repository variable SITE_URL (Settings -> Secrets and variables -> Actions -> Variables).
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -14,11 +14,10 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: ${{ vars.SITE_URL != '' }}
     steps:
       - name: Check the sign-in page answers
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://jobpilot-ai-olive.vercel.app' }}
         run: |
           url="${SITE_URL%/}/login"
           for attempt in 1 2 3; do
