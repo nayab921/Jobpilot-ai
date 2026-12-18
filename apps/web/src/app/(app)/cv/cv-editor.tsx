@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Plus, Sparkles, Trash2 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, Check, FileUp, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
+import Link from "next/link";
+import { useRef, useState, useTransition } from "react";
 
-import { importMasterCvFromText, saveMasterCv } from "@/app/cv-actions";
+import { importMasterCvFromText, saveMasterCv, uploadCvPdf } from "@/app/cv-actions";
 import { CvDocument } from "@/components/cv-document";
+import { TemplatePicker } from "@/components/template-picker";
 import type { MasterCv } from "@/lib/cv-schema";
 
 const input =
@@ -85,6 +87,8 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
   const [message, setMessage] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(null);
   const [saving, startSave] = useTransition();
   const [importing, startImport] = useTransition();
+  const [uploading, startUpload] = useTransition();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof MasterCv>(key: K, value: MasterCv[K]) => setCv((c) => ({ ...c, [key]: value }));
   function update<K extends "education" | "experience" | "projects" | "skills" | "extras">(key: K, i: number, patch: Partial<MasterCv[K][number]>) {
@@ -125,17 +129,51 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
     });
   }
 
+  function uploadPdf(file: File | undefined) {
+    if (!file) return;
+    setMessage(null);
+    const form = new FormData();
+    form.set("file", file);
+    startUpload(async () => {
+      const r = await uploadCvPdf(form);
+      if (fileRef.current) fileRef.current.value = "";
+      if (!r.ok) return setMessage({ tone: "error", text: r.error });
+      setCv(r.cv);
+      setMessage(
+        r.saved
+          ? { tone: "ok", text: "Read your PDF and saved your master CV and profile. Check each section; fix anything and save again." }
+          : { tone: "info", text: "Read your PDF and updated your profile. The CV below now comes from the PDF: check it, then save to replace your old one." },
+      );
+    });
+  }
+
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-3 border-b border-line pb-6">
-          <button type="button" onClick={importCv} disabled={!hasCvText || importing}
-            title={hasCvText ? undefined : "Paste your CV text on the Profile page first"}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-green px-3.5 text-[14px] font-medium text-green-strong hover:bg-green-wash disabled:opacity-50">
-            <Sparkles size={16} /> {importing ? "Reading your CV…" : "Fill from my CV text with AI"}
-          </button>
-          <p className="text-[13px] text-muted">Uses the CV text from your profile. You check it before saving.</p>
+        <div className="flex flex-col gap-3 border-b border-line pb-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="sr-only" id="cv-pdf"
+              aria-label="Upload your CV as a PDF" onChange={(e) => uploadPdf(e.target.files?.[0])} />
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-green px-4 text-[14px] font-semibold text-white hover:bg-green-strong disabled:opacity-60 dark:text-paper">
+              <FileUp size={16} /> {uploading ? "Reading your PDF…" : "Upload CV PDF"}
+            </button>
+            <button type="button" onClick={importCv} disabled={!hasCvText || importing}
+              title={hasCvText ? undefined : "Paste your CV text on the Profile page first"}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-green px-3.5 text-[14px] font-medium text-green-strong hover:bg-green-wash disabled:opacity-50">
+              <Sparkles size={16} /> {importing ? "Reading your CV…" : "Fill from my CV text"}
+            </button>
+            <Link href="/cv/build"
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-line px-3.5 text-[14px] font-medium text-ink-soft hover:text-ink">
+              <Wand2 size={16} /> Make a CV for a role
+            </Link>
+          </div>
+          <p className="text-[13px] text-muted">Upload your CV once: AI fills every section here and your profile (name, skills) for you.</p>
         </div>
+
+        <Section title="Design" hint="Free templates. Your section order and headings stay as in your own CV.">
+          <TemplatePicker value={cv.layout.template} onChange={(t) => set("layout", { ...cv.layout, template: t })} />
+        </Section>
 
         <Section title="Contact" hint="Shown at the top of every CV.">
           <div className="grid gap-3 sm:grid-cols-2">

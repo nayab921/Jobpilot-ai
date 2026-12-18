@@ -1,11 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import { Bookmark, BriefcaseBusiness, EyeOff, FileText, KanbanSquare, Link2, MessageSquareText, UserRound } from "lucide-react";
+import { Bookmark, BriefcaseBusiness, Rocket, EyeOff, FileText, KanbanSquare, Link2, MessageSquareText, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 const ITEMS = [
+  { href: "/autopilot", label: "Autopilot", icon: Rocket, view: null },
   { href: "/", label: "New jobs", icon: BriefcaseBusiness, view: "new" },
   { href: "/?view=saved", label: "Saved", icon: Bookmark, view: "saved" },
   { href: "/?view=hidden", label: "Hidden", icon: EyeOff, view: "hidden" },
