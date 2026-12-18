@@ -9,7 +9,7 @@
 
 Twice a day, JobPilot collects fresh remote jobs from public job-board APIs (and LinkedIn / Indeed postings through Google for Jobs), throws out anything that is not a software role or is limited to other countries, labels every job with *who can apply*, and shows them in a fast, filterable dashboard. Later phases add a CV match score, a tailored CV and cover letter for each job, an application tracker and mock interviews. The final "Apply" click always stays with the human.
 
-> **Live demo:** _add your Vercel link here_ · **Status:** all six phases complete, with multi-user accounts
+> **Live demo:** [jobpilot-ai-olive.vercel.app](https://jobpilot-ai-olive.vercel.app) · **Status:** all six phases complete, with multi-user accounts
 
 ![JobPilot dashboard](docs/screenshots/dashboard-light.png)
 
