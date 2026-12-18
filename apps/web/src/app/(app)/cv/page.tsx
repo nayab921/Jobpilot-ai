@@ -23,7 +23,7 @@ async function LoadedEditor() {
 export default function MasterCvPage() {
   return (
     <div className="px-5 pt-8 sm:px-8">
-      <h1 className="font-display text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[36px]">Master CV</h1>
+      <h1 className="font-display text-[24px] leading-[1.15] font-semibold tracking-[-0.015em] sm:text-[27px]">Master CV</h1>
       <p className="mt-3 max-w-[70ch] text-[14.5px] text-ink-soft">
         Everything true about you, in one place. Each tailored CV is made only by choosing and ordering items from here, so
         nothing is ever invented. Only you can see it.
