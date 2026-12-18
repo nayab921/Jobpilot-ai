@@ -33,9 +33,9 @@ export function JobRow({ job, href, selected }: { job: ScoredJob; href: string; 
         <CompanyLogo name={job.company} src={job.company_logo} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-[16.5px] leading-snug font-semibold tracking-[-0.005em] text-ink">
+            <h2 className="font-display text-[16.5px] leading-snug font-semibold tracking-[-0.005em] text-ink">
               {job.title}
-            </h3>
+            </h2>
             <div className="flex shrink-0 flex-col items-end gap-1">
             {job.match ? (
               <span

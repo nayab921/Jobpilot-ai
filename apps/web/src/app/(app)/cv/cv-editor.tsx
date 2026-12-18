@@ -163,7 +163,7 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
         </Section>
 
         <Section title="Summary" hint="Write {company} where the company's name should go; each tailored CV fills it in.">
-          <textarea className={area} rows={4} maxLength={900} value={cv.summary} onChange={(e) => set("summary", e.target.value)} />
+          <textarea aria-label="Summary" className={area} rows={4} maxLength={900} value={cv.summary} onChange={(e) => set("summary", e.target.value)} />
         </Section>
 
         <Section title="Education" onAdd={() => set("education", [...cv.education, { school: "", degree: "", location: "", dates: "", details: [] }])} addLabel="Add education">

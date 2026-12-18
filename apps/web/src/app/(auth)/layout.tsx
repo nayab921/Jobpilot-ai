@@ -19,7 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             sorted for your skills.
           </p>
         </div>
-        <p className="text-[13px] text-white/70">Free and private. Your saved jobs and profile are visible only to you.</p>
+        <p className="text-[13px] text-white/85">Free and private. Your saved jobs and profile are visible only to you.</p>
         {/* A quiet route line, echoing the logo. */}
         <svg aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-24 w-[520px] opacity-20" viewBox="0 0 520 300">
           <path d="M10 280C150 280 190 160 260 120S420 20 510 20" fill="none" stroke="white" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" />

@@ -40,6 +40,12 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   const demo = isDemoMode();
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-lg bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to main content
+      </a>
       <aside className="flex shrink-0 flex-col gap-5 border-b border-line bg-surface px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:w-[248px] lg:border-r lg:border-b-0 lg:py-6">
         <div className="flex items-center justify-between px-1 lg:px-2">
           <Link href="/" aria-label="JobPilot home">
@@ -65,7 +71,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <ThemeToggle />
         </div>
       </aside>
-      <main className="min-w-0 flex-1">{children}</main>
+      <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">{children}</main>
     </div>
   );
 }
