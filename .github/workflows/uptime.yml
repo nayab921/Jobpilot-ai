@@ -1,0 +1,31 @@
+name: Uptime check
+
+# Free uptime monitor: opens the live site every 30 minutes. If it is down three times in a row,
+# the run fails and GitHub e-mails you. Set the repository variable SITE_URL
+# (Settings -> Secrets and variables -> Actions -> Variables) to your Vercel link to turn it on.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ vars.SITE_URL != '' }}
+    steps:
+      - name: Check the sign-in page answers
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          url="${SITE_URL%/}/login"
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url" || echo 000)
+            echo "Attempt $attempt: $url -> HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::$url did not answer with HTTP 200 three times in a row"
+          exit 1
