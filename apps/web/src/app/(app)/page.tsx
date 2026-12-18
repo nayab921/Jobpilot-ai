@@ -106,7 +106,10 @@ async function JobsScreen({ searchParams }: { searchParams: Promise<Record<strin
     <div className="flex min-h-dvh flex-col lg:flex-row">
       <section
         aria-label="Job list"
-        className={clsx("min-w-0 flex-1 lg:max-w-[720px] lg:border-r lg:border-line", selected && "hidden lg:block")}
+        className={clsx(
+          "min-w-0 flex-1",
+          selected ? "hidden lg:block lg:max-w-[720px] lg:border-r lg:border-line" : "lg:max-w-[980px]",
+        )}
       >
         <div className="flex flex-col gap-6 border-b border-line px-5 pt-8 pb-6 sm:px-6">
           <Headline result={result} filters={filters} />
@@ -142,23 +145,18 @@ async function JobsScreen({ searchParams }: { searchParams: Promise<Record<strin
         )}
       </section>
 
+      {selected ? (
       <section
         aria-label="Job details"
         className={clsx(
           "min-w-0 flex-1 bg-surface lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto",
-          !selected && "hidden lg:flex lg:items-center lg:justify-center",
         )}
       >
-        {selected ? (
-          <Suspense key={selected} fallback={<p className="p-8 text-muted">Opening the job…</p>}>
-            <JobDetail id={selected} closeHref={closeHref} />
-          </Suspense>
-        ) : (
-          <p className="max-w-[34ch] px-8 text-center text-[14.5px] text-muted">
-            Pick a job to read the full posting, check who can apply, and save it for later.
-          </p>
-        )}
+        <Suspense key={selected} fallback={<p className="p-8 text-muted">Opening the job…</p>}>
+          <JobDetail id={selected} closeHref={closeHref} />
+        </Suspense>
       </section>
+      ) : null}
     </div>
   );
 }
