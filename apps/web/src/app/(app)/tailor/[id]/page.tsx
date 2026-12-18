@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { CvDocument } from "@/components/cv-document";
+import { CvFrame } from "@/components/cv-frame";
 import { getJob, getMasterCv } from "@/lib/data";
 import { safeUrl, sourceLabel } from "@/lib/format";
 import { aiConfigured } from "@/lib/groq";
@@ -50,14 +51,12 @@ async function Tailored({ params }: { params: Promise<{ id: string }> }) {
   const postingUrl = safeUrl(job.url);
 
   return (
-    <div className="grid gap-8 px-5 py-8 sm:px-8 xl:grid-cols-[auto_minmax(0,1fr)]">
-      <div className="flex flex-col gap-3 print:block">
-        {/* Scaled for the screen; printed at full A4 size. */}
-        <div className="h-[calc(297mm*0.5)] w-[calc(210mm*0.5)] overflow-hidden rounded-md shadow-[0_1px_2px_rgba(0,0,0,.08),0_8px_28px_rgba(19,32,27,.10)] sm:h-[calc(297mm*0.78)] sm:w-[calc(210mm*0.78)] print:h-auto print:w-auto print:overflow-visible print:shadow-none">
-          <div className="cv-print origin-top-left scale-[0.5] sm:scale-[0.78]">
-            <CvDocument cv={tailored.cv} />
-          </div>
-        </div>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 px-5 py-8 sm:px-8 xl:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="order-last flex flex-col gap-3 xl:order-none print:block">
+        {/* Scaled to fit the screen; printed at full A4 size. */}
+        <CvFrame max={0.78} print>
+          <CvDocument cv={tailored.cv} />
+        </CvFrame>
       </div>
 
       <div className="flex max-w-[640px] flex-col gap-7">

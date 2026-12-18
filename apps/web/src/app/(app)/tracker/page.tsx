@@ -98,21 +98,21 @@ function Row(props: { app: Application; events: AppEvent[]; replies: JobReply[];
   return (
     <li id={`app-${job.id}`} className={clsx("border-b border-line last:border-b-0", highlight ? "bg-green-wash/40" : "")}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 md:grid-cols-[minmax(0,2.2fr)_150px_120px_minmax(0,1.3fr)_170px]">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
           <CompanyLogo name={job.company} src={job.company_logo} size={34} />
           <div className="min-w-0">
-            <Link href={`/?job=${job.id}`} className="block truncate text-[14px] font-semibold hover:text-green-strong">{job.title}</Link>
+            <Link href={`/?job=${job.id}`} className="line-clamp-2 text-[14px] font-semibold hover:text-green-strong md:block md:truncate">{job.title}</Link>
             <p className="truncate text-[12.5px] text-ink-soft">{job.company}</p>
           </div>
         </div>
-        <div className="md:order-none">
+        <div className="order-2 max-w-[180px] md:order-none md:max-w-none">
           <StageSelect jobId={job.id} stage={app.status} title={`${job.title} at ${job.company}`} />
         </div>
         <p className="hidden text-[12.5px] text-muted tabular-nums md:block">
           {sinceApplied === null ? "—" : sinceApplied === 0 ? "Today" : `${plural(sinceApplied, "day")} ago`}
         </p>
-        <p className="col-span-2 truncate text-[12.5px] md:col-span-1"><NextStep app={app} today={today} now={now} reply={replies[0]} /></p>
-        <div className="col-span-2 flex items-center gap-2 md:col-span-1 md:justify-end">
+        <p className="order-4 col-span-2 truncate text-[12.5px] md:order-none md:col-span-1"><NextStep app={app} today={today} now={now} reply={replies[0]} /></p>
+        <div className="order-3 flex items-center justify-end gap-2 md:order-none">
           {app.status === "interview" ? (
             <Link href={`/interview/${job.id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-green px-3 text-[12.5px] font-semibold text-white hover:bg-green-strong dark:text-paper">
               <MessageSquareText size={14} /> Prepare

@@ -169,7 +169,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </div>
       </Section>
 
-      <div className="sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-line bg-paper/95 py-4 backdrop-blur">
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] lg:bottom-0 flex flex-wrap items-center gap-4 border-t border-line bg-paper/95 py-4 backdrop-blur">
         <button type="submit" disabled={pending}
           className="h-11 rounded-lg bg-green px-6 text-[15px] font-semibold text-white hover:bg-green-strong disabled:opacity-60 dark:text-paper">
           {pending ? "Saving…" : "Save profile"}
