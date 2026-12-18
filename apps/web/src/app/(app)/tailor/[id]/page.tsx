@@ -10,6 +10,7 @@ import { aiConfigured } from "@/lib/groq";
 import { toLatex } from "@/lib/latex";
 import { tailorCv } from "@/lib/tailor";
 
+import { ProjectIdeasPanel } from "./project-ideas";
 import { CoverLetterPanel, CvActions, OnePageCheck } from "./tailor-tools";
 
 export const metadata: Metadata = { title: "Tailored CV" };
@@ -94,6 +95,8 @@ async function Tailored({ params }: { params: Promise<{ id: string }> }) {
         </section>
 
         <CoverLetterPanel jobId={job.id} fileBase={fileBase} aiReady={aiConfigured()} />
+
+        <ProjectIdeasPanel jobId={job.id} aiReady={aiConfigured()} />
 
         {postingUrl ? (
           <a href={postingUrl} target="_blank" rel="noopener noreferrer"
