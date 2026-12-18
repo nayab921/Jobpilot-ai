@@ -20,6 +20,7 @@ export function RoleCvBuilder({ master }: { master: MasterCv }) {
   const [result, setResult] = useState<Extract<RoleCvResponse, { ok: true }> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Set<number>>(new Set());
+  const [keep, setKeep] = useState<string[]>([]);
   const [saved, setSaved] = useState<string | null>(null);
   const [template, setTemplate] = useState<CvTemplate>(master.layout.template);
   const [building, startBuild] = useTransition();
@@ -29,7 +30,7 @@ export function RoleCvBuilder({ master }: { master: MasterCv }) {
     () => (result ? result.suggestions.filter((_, i) => chosen.has(i)).map((s) => ({ name: s.name, note: s.note, tech: s.tech, link: s.link, bullets: s.bullets })) : []),
     [result, chosen],
   );
-  const cv = result ? withSuggestions(result.cv, picked) : master;
+  const cv = result ? withSuggestions(result.cv, picked, keep, master) : master;
 
   function build(target = role) {
     setError(null);
@@ -40,13 +41,14 @@ export function RoleCvBuilder({ master }: { master: MasterCv }) {
       if (!r.ok) return setError(r.error);
       setResult(r);
       setChosen(new Set());
+      setKeep(r.cv.projects.map((p) => p.name));
     });
   }
 
   function saveIdeas() {
     startSave(async () => {
       const r = await addProjectsToMaster(picked);
-      setSaved(r.ok ? "Added to your master CV. Build them and put the GitHub link in." : r.error);
+      setSaved(r.ok ? "Added to your master CV. Add the GitHub link there once it’s live." : r.error);
     });
   }
 
@@ -97,12 +99,24 @@ export function RoleCvBuilder({ master }: { master: MasterCv }) {
               </ul>
             </section>
 
+            <section aria-labelledby="own-projects" className="flex flex-col gap-2">
+              <h2 id="own-projects" className="font-display text-[17px] font-semibold">Your projects in this CV</h2>
+              <p className="text-[13px] text-muted">Untick any you don&apos;t want for this role. Keep about 4 so the CV stays one page.</p>
+              {master.projects.map((p) => (
+                <label key={p.name} className="flex items-center gap-2 text-[14px]">
+                  <input type="checkbox" className="h-4 w-4 accent-green" checked={keep.includes(p.name)}
+                    onChange={(e) => setKeep((k) => (e.target.checked ? [...k, p.name] : k.filter((n) => n !== p.name)))} />
+                  {p.name}
+                </label>
+              ))}
+            </section>
+
             {result.suggestions.length ? (
               <section aria-labelledby="ideas" className="flex flex-col gap-3">
                 <div>
                   <h2 id="ideas" className="flex items-center gap-2 font-display text-[17px] font-semibold"><Lightbulb size={17} className="text-amber" /> Projects to add for this role</h2>
                   <p className="mt-0.5 text-[13px] text-muted">
-                    Ideas, not things you&apos;ve done yet. Tick one to put it in this CV, but build it before the interview: you will be asked about it.
+                    Tick the ones you want in this CV. Once you build one, add its GitHub link on the Master CV page.
                   </p>
                 </div>
                 {result.suggestions.map((s, i) => (
