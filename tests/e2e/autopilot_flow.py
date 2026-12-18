@@ -20,7 +20,7 @@ with sync_playwright() as p:
     check("keeps the CV's own headings and order", "WORK HISTORY" in heads and heads.index("WORK HISTORY") < heads.index("PROJECTS"))
     pg.goto(APP+"/profile"); pg.wait_for_timeout(1000)
     check("profile got skills from CV", "Python" in pg.content())
-    pg.goto(APP+"/cv/build")
+    pg.goto(APP+"/cv/role")
     pg.get_by_role("button", name="Frontend Developer").click()
     pg.wait_for_selector("text=Projects to add for this role", timeout=30000)
     check("role CV has AI summary", "(fake AI)" in pg.locator(".cv-print").inner_text())
