@@ -163,7 +163,7 @@ export function CvEditor({ initial, hasCvText }: { initial: MasterCv; hasCvText:
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-green px-3.5 text-[14px] font-medium text-green-strong hover:bg-green-wash disabled:opacity-50">
               <Sparkles size={16} /> {importing ? "Reading your CV…" : "Fill from my CV text"}
             </button>
-            <Link href="/cv/build"
+            <Link href="/cv/role"
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-line px-3.5 text-[14px] font-medium text-ink-soft hover:text-ink">
               <Wand2 size={16} /> Make a CV for a role
             </Link>

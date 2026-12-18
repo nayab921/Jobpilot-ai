@@ -97,3 +97,25 @@ describe("CV layout and templates", () => {
     expect(odd.ok && odd.cv.layout.template).toBe("classic");
   });
 });
+
+describe("repairing an imported CV", () => {
+  it("adds https:// to bare links and drops ones that aren't links", async () => {
+    const { fixUrl, repairImportedCv } = await import("@/lib/cv-builder");
+    const { parseMasterCv } = await import("@/lib/cv-schema");
+    expect(fixUrl("github.com/nayab/documind")).toBe("https://github.com/nayab/documind");
+    expect(fixUrl("www.example.com")).toBe("https://www.example.com");
+    expect(fixUrl("Live demo")).toBe("");
+    const raw = {
+      contact: { name: "N Z", links: [{ label: "github.com/nz", url: "github.com/nz" }, { label: "LinkedIn", url: "LinkedIn" }] },
+      projects: [{ name: "A", link: "https://a.dev" }, { name: "B", link: "github.com/nz/b", bullets: ["x".repeat(400)] }, { name: "", link: "x" }],
+      layout: { order: ["projects"], titles: {} },
+    };
+    const r = parseMasterCv(repairImportedCv(raw));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.cv.contact.links).toEqual([{ label: "github.com/nz", url: "https://github.com/nz" }]);
+    expect(r.cv.projects.map((p) => p.link)).toEqual(["https://a.dev", "https://github.com/nz/b"]);
+    expect(r.cv.projects[1].bullets[0]).toHaveLength(300);
+    expect(r.cv.layout.order[0]).toBe("projects");
+  });
+});
