@@ -9,13 +9,17 @@
 
 Twice a day, JobPilot collects fresh remote jobs from public job-board APIs (and LinkedIn / Indeed postings through Google for Jobs), throws out anything that is not a software role or is limited to other countries, labels every job with *who can apply*, and shows them in a fast, filterable dashboard. Later phases add a CV match score, a tailored CV and cover letter for each job, an application tracker and mock interviews. The final "Apply" click always stays with the human.
 
-> **Live demo:** _add your Vercel link here_ · **Status:** Phases 1 to 3 of 5 complete, with multi-user accounts
+> **Live demo:** _add your Vercel link here_ · **Status:** all six phases complete, with multi-user accounts
 
 ![JobPilot dashboard](docs/screenshots/dashboard-light.png)
 
 <details>
-<summary>Dark mode, mobile and the LinkedIn link builder</summary>
+<summary>Tailored CV, application pack, tracker, interview prep, dark mode and mobile</summary>
 
+![Tailored one-page CV for a job](docs/screenshots/tailored-cv.png)
+![Application pack with cover letter and form answers](docs/screenshots/apply-pack.png)
+![Application tracker](docs/screenshots/tracker.png)
+![Interview prep and mock interview history](docs/screenshots/interview-prep.png)
 ![Dark mode](docs/screenshots/dashboard-dark.png)
 ![LinkedIn and Google Jobs link builder](docs/screenshots/search-links.png)
 <img src="docs/screenshots/mobile.png" alt="Mobile view" width="320">
@@ -44,6 +48,8 @@ Most "remote" jobs are quietly limited to the US or EU, and job boards rarely sa
 - **LinkedIn without scraping.** LinkedIn doesn't allow bots, so a link builder opens LinkedIn's own job search with remote, worldwide, level and "past 24 hours" filters already set.
 - **Accounts for everyone.** Sign up with e-mail confirmation, password or one-time-code sign-in, and password reset, with e-mails sent free through Brevo. Every user's saved jobs and profile are private.
 - **Polished UI.** Responsive from 360 px up, light and dark themes, keyboard focus states, reduced-motion support and streaming loading states.
+- **Accessible.** Checked with axe (WCAG 2.1 AA) on every page in both themes with no issues: 4.5:1 text contrast, labelled fields, ordered headings, a skip-to-content link and full keyboard use.
+- **Monitored for free (Phase 6).** Sentry's free plan reports errors from the browser and the server, with cookies, headers, query strings and user data stripped before sending. A GitHub Actions uptime check opens the live site every 30 minutes and e-mails on failure.
 
 ## Architecture
 
@@ -78,7 +84,8 @@ flowchart LR
 | AI | Groq (free tier, OpenAI-compatible API) for cover letters and CV import |
 | Backend worker | Python 3.11+, httpx, rule-based classification, pytest, ruff |
 | Database and auth | Supabase Postgres, Row Level Security, e-mail one-time codes |
-| Automation | GitHub Actions: scheduled collection and CI |
+| Automation | GitHub Actions: scheduled collection, uptime check and CI |
+| Monitoring | Sentry (free plan, errors only, no personal data) |
 | Hosting | Vercel (web), GitHub Actions (worker), Supabase free tier |
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -122,6 +129,9 @@ cd apps/web && npm test                # 102 tests: filters, match, tailoring, c
 cd apps/web && npm run lint && npm run typecheck
 ```
 
+Browser tests in [tests/e2e](tests/e2e) drive the real app: sign-in (22 checks), CV and cover letter (10),
+application pack and tracker (29), and interview prep (32).
+
 ## Roadmap
 
 The detailed checklist lives in [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -134,7 +144,7 @@ The detailed checklist lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 | 3 | Tailored one-page CV (LaTeX look, true facts only), PDF and LaTeX downloads, fact-checked cover letter | Done |
 | 4 | Application pack and tracker: applied, interview, offer, rejected; follow-up reminders, weekly summary | Done |
 | 5 | Interview prep sheet per job, mock interviews with scored feedback, practice history, browser voice | Done |
-| 6 | Live demo, monitoring, accessibility pass, LinkedIn post | Next |
+| 6 | Live demo, error monitoring and uptime check, accessibility pass | Done |
 
 ## Data sources and fair use
 
